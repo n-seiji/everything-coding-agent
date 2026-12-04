@@ -79,7 +79,6 @@ Hook は `hooks/hooks.json` で定義されており、実装は `scripts/hooks/
 
 - Node.js
 - [`gh`](https://cli.github.com/)（GitHub CLI）
-- [`rg`](https://github.com/BurntSushi/ripgrep)（ripgrep）
 - Optional: Claude in Chrome extension（`ui-verifier` が使う）
 
 ## Not distributed

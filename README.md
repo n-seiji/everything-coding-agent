@@ -77,7 +77,6 @@ One hook blocks tool calls outright: the new-markdown-file check (which exempts 
 
 - Node.js
 - [`gh`](https://cli.github.com/) (GitHub CLI)
-- [`rg`](https://github.com/BurntSushi/ripgrep) (ripgrep)
 - Optional: the Claude in Chrome extension (used by `ui-verifier`)
 
 ## Not distributed
