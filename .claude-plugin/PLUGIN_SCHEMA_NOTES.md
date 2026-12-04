@@ -128,7 +128,6 @@ Avoid cleverness. Be explicit.
     "./agents/ui-verifier.md",
     "./agents/design-mockup-author.md"
   ],
-  "commands": ["./commands/"],
   "skills": ["./skills/"]
 }
 ```
