@@ -62,7 +62,6 @@ Hook は `hooks/hooks.json` で定義されており、実装は `scripts/hooks/
 | `PreToolUse` (Bash) | tmux の中にいない場合、長時間実行するコマンド（install、test、build、docker など）で tmux を使うようリマインドする。 |
 | `PreToolUse` (Bash) | `git push` の前に変更内容をレビューするようリマインドする。 |
 | `PreToolUse` (Write) | ドキュメントを一箇所にまとめるため、少数の例外的な場所を除いて新しい `.md`/`.txt` ファイルの作成をブロックする。 |
-| `PreToolUse` (Edit/Write) | 論理的な区切りで手動でのコンテキスト圧縮を提案する。 |
 | `PreCompact` | コンテキスト圧縮の前に状態を保存する。 |
 | `SessionStart` | 新しいセッションで、以前のコンテキストを読み込み、プロジェクトのパッケージマネージャーを検出する。 |
 | `PostToolUse` (Bash) | `gh pr create` の後に PR の URL とレビューコマンドをログに記録する。 |
@@ -71,7 +70,7 @@ Hook は `hooks/hooks.json` で定義されており、実装は `scripts/hooks/
 | `PostToolUse` (Edit/Write) | `.ts`/`.tsx` ファイルの編集後に TypeScript のチェックを実行する。 |
 | `PostToolUse` (Edit/Write) | 編集された JS/TS ファイルに残っている `console.log` 文について警告する。 |
 | `Stop` | 各レスポンスの後、変更されたファイルに `console.log` がないか確認する。 |
-| `SessionEnd` | セッションの状態を永続化し、抽出可能なパターンがないかセッションを評価する。 |
+| `SessionEnd` | セッションの状態を永続化する。 |
 
 1 つの hook はツール呼び出し自体をブロックする: 新規 markdown ファイルチェック（README/CLAUDE/AGENTS/CONTRIBUTING ファイル、`skills/`、`agents/`、`commands/`、`docs/`、`.claude/`、`.claude-plugin/` 配下の `.md`、`/tmp` または `/private/tmp` 配下のファイルを例外とする）。邪魔になる場合は、`hooks/hooks.json` からそのエントリを削除するか、自分の設定で上書きすること。
 

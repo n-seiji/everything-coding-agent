@@ -31,16 +31,6 @@
           }
         ],
         "description": "Block creation of random .md files - keeps docs consolidated"
-      },
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/suggest-compact.js\""
-          }
-        ],
-        "description": "Suggest manual compaction at logical intervals"
       }
     ],
     "PreCompact": [
@@ -143,16 +133,6 @@
           }
         ],
         "description": "Persist session state on end"
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/evaluate-session.js\""
-          }
-        ],
-        "description": "Evaluate session for extractable patterns"
       }
     ]
   }
