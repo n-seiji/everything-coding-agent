@@ -31,6 +31,8 @@ Claude Code 向けの plugin。日々のコーディング作業のための ski
 | Agent | Description |
 |-------|-------------|
 | `design-mockup-author` | ui-directions skill からのみ使う。与えられたデザイントークンとコンポーネント仕様から、Claude Design canvas 用の `.dc.html` artboard 一式を生成する必要があるときに使う。 |
+| `persona-tester` | 定義されたユーザーペルソナ（プロジェクトの `docs/personas/`）になりきってアプリを使い、その人が迷う・詰まる・排除される点を報告する。UI やフローの変更後に使う。 |
+| `spec-reviewer` | 読み取り専用の仕様レビュー担当。実装前（要件とプロジェクトのリスク規約）と実装後（差分が要件に沿っているか）に使う。規約は想定せず、プロジェクト自身のものを読む。 |
 | `ui-verifier` | UI の変更をユーザーの実際の Chrome（Claude in Chrome）で確かめる必要があるとき、または PR にスクリーンショットや計測値などの検証エビデンスが要るときに使う。 |
 
 ## Skills

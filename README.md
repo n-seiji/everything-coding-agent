@@ -29,6 +29,8 @@ Maintenance rule: bump `version` in `.claude-plugin/plugin.json` whenever the pl
 | Agent | Description |
 |-------|-------------|
 | `design-mockup-author` | Use only from the ui-directions skill, when a set of `.dc.html` artboards for a Claude Design canvas must be produced from given design tokens and component specs. |
+| `persona-tester` | Walks through an app as a defined user persona (from the project's `docs/personas/`) and reports where that person would get lost, blocked, or excluded. Use after UI or flow changes. |
+| `spec-reviewer` | Read-only specification reviewer. Use before implementing (requirements and the project's risk rules) and after (diff still matches the requirements). Reads the project's own rules rather than assuming any. |
 | `ui-verifier` | Use when a UI change needs checking in the user's real Chrome (Claude in Chrome), or a PR needs verification evidence such as screenshots and measured values. |
 
 ## Skills
