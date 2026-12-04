@@ -97,7 +97,6 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 ここにあるのは実例だけ。コーディング規約（命名、型、不変、エラーハンドリング、テストの方針）は自分の rules に置く。[Not distributed](#not-distributed) を参照。
 
 - `frontend-patterns` — React の実例集: コンポジション、compound components、小さな hook、reducer、メモ化とコード分割、フォームの検証、リトライ付きの error boundary、キーボードとフォーカスの扱い。
-- `backend-patterns` — ルーティング、リポジトリ、キャッシュ、認証ミドルウェア、バックグラウンドジョブに関する Node.js/Express/Next.js API のパターン。
 - `golang-patterns` — Go の実例集: 呼び出し側が判別できるエラー型、functional options、キャンセルとタイムアウト、errgroup、goroutine リークの直し方、graceful shutdown、パッケージ構成。
 - `golang-testing` — Go のテストの実例集: エラーケースを含むテーブル駆動テスト、並列サブテスト、ヘルパー、golden file、fake、HTTP ハンドラのテスト、ベンチマーク、fuzzing、synctest による fake clock のテスト。
 

@@ -138,7 +138,6 @@ SELECT pg_reload_conf();
 ## Related
 
 - Agent: `database-reviewer` - Full database review workflow
-- Skill: `backend-patterns` - API and backend patterns
 
 ---
 
