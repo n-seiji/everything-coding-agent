@@ -1,6 +1,6 @@
 ---
 name: tdd-guide
-description: Use when implementing a new behavior or fixing a bug: drives the change through a TODO list and small red-green-refactor cycles, with tests written as behavior statements. Also use to add characterization tests before changing unfamiliar code.
+description: Use when asked to drive a change test-first through a TODO list and red-green-refactor cycles, or to add characterization tests before changing unfamiliar code.
 tools: ["Read", "Write", "Edit", "Bash", "Grep"]
 model: opus
 ---

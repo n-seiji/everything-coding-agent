@@ -1,6 +1,6 @@
 ---
 name: ui-verifier
-description: Verifies a running web app in the user's real Chrome (Claude in Chrome) and reports measured facts. Use PROACTIVELY after UI changes, before reporting work as done, and when a PR needs verification evidence (screenshots, measured values).
+description: Use when a UI change needs checking in the user's real Chrome (Claude in Chrome), or a PR needs verification evidence such as screenshots and measured values.
 tools: ["Read", "Bash", "Grep", "Glob", "ToolSearch", "mcp__claude-in-chrome__tabs_context_mcp", "mcp__claude-in-chrome__tabs_create_mcp", "mcp__claude-in-chrome__tabs_close_mcp", "mcp__claude-in-chrome__navigate", "mcp__claude-in-chrome__computer", "mcp__claude-in-chrome__find", "mcp__claude-in-chrome__read_page", "mcp__claude-in-chrome__javascript_tool", "mcp__claude-in-chrome__file_upload", "mcp__claude-in-chrome__read_console_messages", "mcp__claude-in-chrome__browser_batch"]
 model: sonnet
 ---

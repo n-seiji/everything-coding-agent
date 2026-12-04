@@ -1,64 +1,13 @@
 ---
 name: golang-testing
-description: Use when adding or fixing Go tests: table-driven tests, subtests, benchmarks, fuzzing, coverage gates.
+description: Use when a Go test needs a worked example of table-driven error cases, parallel subtests, test helpers, golden files, fakes, HTTP handler tests, benchmarks, fuzzing, or fake-clock tests with synctest.
 ---
 
-# Go Testing Patterns
+# Go testing patterns
 
-Comprehensive Go testing patterns for writing reliable, maintainable tests following TDD methodology.
+Worked examples for test shapes that are easy to get subtly wrong. Policy (test first, table-driven by default, what a failure message must contain, how to run the suite) is out of scope: follow the project's rules.
 
-## When to Activate
-
-- Writing new Go functions or methods
-- Adding test coverage to existing code
-- Creating benchmarks for performance-critical code
-- Implementing fuzz tests for input validation
-- Following TDD workflow in Go projects
-
-## TDD Workflow for Go
-
-### The TDD Cycle
-
-Keep a TODO list of behaviors in the language of the problem, then work one item at a time: write one failing subtest (Red), make it pass by the fastest honest means — Fake It, then Triangulation (a second case forcing generalization) or an obvious implementation when the logic is clear (Green) — and remove duplication while tests stay green (Refactor). Never have more than one failing test at once; if a test stays red too long, take a smaller step. Tick the TODO item, add anything newly discovered, and repeat.
-
-```
-RED     → Write one failing test first
-GREEN   → Fake It / Triangulate / Obvious Implementation
-REFACTOR → Remove duplication while tests stay green
-REPEAT  → Tick the TODO item, pick the next one
-```
-
-## Table-Driven Tests
-
-The standard pattern for Go tests. Enables comprehensive coverage with minimal code.
-
-```go
-func TestAdd(t *testing.T) {
-    tests := []struct {
-        name     string
-        a, b     int
-        expected int
-    }{
-        {"positive numbers", 2, 3, 5},
-        {"negative numbers", -1, -2, -3},
-        {"zero values", 0, 0, 0},
-        {"mixed signs", -1, 1, 0},
-        {"large numbers", 1000000, 2000000, 3000000},
-    }
-
-    for _, tt := range tests {
-        t.Run(tt.name, func(t *testing.T) {
-            got := Add(tt.a, tt.b)
-            if got != tt.expected {
-                t.Errorf("Add(%d, %d) = %d; want %d",
-                    tt.a, tt.b, got, tt.expected)
-            }
-        })
-    }
-}
-```
-
-### Table-Driven Tests with Error Cases
+## Table-driven test with error cases
 
 ```go
 func TestParseConfig(t *testing.T) {
@@ -68,188 +17,93 @@ func TestParseConfig(t *testing.T) {
         want    *Config
         wantErr bool
     }{
-        {
-            name:  "valid config",
-            input: `{"host": "localhost", "port": 8080}`,
-            want:  &Config{Host: "localhost", Port: 8080},
-        },
-        {
-            name:    "invalid JSON",
-            input:   `{invalid}`,
-            wantErr: true,
-        },
-        {
-            name:    "empty input",
-            input:   "",
-            wantErr: true,
-        },
-        {
-            name:  "minimal config",
-            input: `{}`,
-            want:  &Config{}, // Zero value config
-        },
+        {name: "valid config", input: `{"host": "localhost", "port": 8080}`, want: &Config{Host: "localhost", Port: 8080}},
+        {name: "empty object", input: `{}`, want: &Config{}},
+        {name: "invalid JSON", input: `{invalid}`, wantErr: true},
+        {name: "empty input", input: "", wantErr: true},
     }
 
     for _, tt := range tests {
         t.Run(tt.name, func(t *testing.T) {
             got, err := ParseConfig(tt.input)
-
+            if (err != nil) != tt.wantErr {
+                t.Fatalf("ParseConfig(%q) error = %v; wantErr %t", tt.input, err, tt.wantErr)
+            }
             if tt.wantErr {
-                if err == nil {
-                    t.Error("expected error, got nil")
-                }
                 return
             }
-
-            if err != nil {
-                t.Fatalf("unexpected error: %v", err)
-            }
-
             if !reflect.DeepEqual(got, tt.want) {
-                t.Errorf("got %+v; want %+v", got, tt.want)
+                t.Errorf("ParseConfig(%q) = %+v; want %+v", tt.input, got, tt.want)
             }
         })
     }
 }
 ```
 
-## Subtests and Sub-benchmarks
+When a case must match a specific error, replace `wantErr bool` with `wantErr error` and compare with `errors.Is`.
 
-### Organizing Related Tests
+## Parallel subtests
 
-```go
-func TestUser(t *testing.T) {
-    // Setup shared by all subtests
-    db := setupTestDB(t)
-
-    t.Run("Create", func(t *testing.T) {
-        user := &User{Name: "Alice"}
-        err := db.CreateUser(user)
-        if err != nil {
-            t.Fatalf("CreateUser failed: %v", err)
-        }
-        if user.ID == "" {
-            t.Error("expected user ID to be set")
-        }
-    })
-
-    t.Run("Get", func(t *testing.T) {
-        user, err := db.GetUser("alice-id")
-        if err != nil {
-            t.Fatalf("GetUser failed: %v", err)
-        }
-        if user.Name != "Alice" {
-            t.Errorf("got name %q; want %q", user.Name, "Alice")
-        }
-    })
-
-    t.Run("Update", func(t *testing.T) {
-        // ...
-    })
-
-    t.Run("Delete", func(t *testing.T) {
-        // ...
-    })
-}
-```
-
-### Parallel Subtests
+`t.Parallel()` pauses the subtest until the parent function returns, so anything the parent tears down must be registered with `t.Cleanup`, not `defer`.
 
 ```go
-func TestParallel(t *testing.T) {
-    tests := []struct {
-        name  string
-        input string
-    }{
-        {"case1", "input1"},
-        {"case2", "input2"},
-        {"case3", "input3"},
-    }
+func TestProcess(t *testing.T) {
+    srv := startTestServer(t) // registers its own t.Cleanup
 
     for _, tt := range tests {
-        tt := tt // Capture range variable
         t.Run(tt.name, func(t *testing.T) {
-            t.Parallel() // Run subtests in parallel
-            result := Process(tt.input)
-            // assertions...
-            _ = result
+            t.Parallel()
+            got := Process(srv.URL, tt.input)
+            if got != tt.want {
+                t.Errorf("Process(%q) = %q; want %q", tt.input, got, tt.want)
+            }
         })
     }
 }
 ```
 
-## Test Helpers
+Before Go 1.22, add `tt := tt` inside the loop.
 
-### Helper Functions
+## Helpers
+
+`t.Helper()` makes a failure point at the caller's line. `t.Cleanup` ties teardown to the test that asked for the resource. `t.TempDir()` removes itself.
 
 ```go
 func setupTestDB(t *testing.T) *sql.DB {
-    t.Helper() // Marks this as a helper function
+    t.Helper()
 
     db, err := sql.Open("sqlite3", ":memory:")
     if err != nil {
-        t.Fatalf("failed to open database: %v", err)
+        t.Fatalf("open database: %v", err)
     }
-
-    // Cleanup when test finishes
+    db.SetMaxOpenConns(1) // each pooled connection would get its own empty in-memory database
     t.Cleanup(func() {
-        db.Close()
+        if err := db.Close(); err != nil {
+            t.Errorf("close database: %v", err)
+        }
     })
-
-    // Run migrations
     if _, err := db.Exec(schema); err != nil {
-        t.Fatalf("failed to create schema: %v", err)
+        t.Fatalf("create schema: %v", err)
     }
-
     return db
 }
 
-func assertNoError(t *testing.T, err error) {
+func writeFixture(t *testing.T, name, content string) string {
     t.Helper()
-    if err != nil {
-        t.Fatalf("unexpected error: %v", err)
+    path := filepath.Join(t.TempDir(), name)
+    if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+        t.Fatalf("write fixture %s: %v", name, err)
     }
-}
-
-func assertEqual[T comparable](t *testing.T, got, want T) {
-    t.Helper()
-    if got != want {
-        t.Errorf("got %v; want %v", got, want)
-    }
+    return path
 }
 ```
 
-### Temporary Files and Directories
+## Golden files
+
+For large or structured output, compare against a file under `testdata/` and regenerate it with a flag. Review the regenerated files in the diff like any other change.
 
 ```go
-func TestFileProcessing(t *testing.T) {
-    // Create temp directory - automatically cleaned up
-    tmpDir := t.TempDir()
-
-    // Create test file
-    testFile := filepath.Join(tmpDir, "test.txt")
-    err := os.WriteFile(testFile, []byte("test content"), 0644)
-    if err != nil {
-        t.Fatalf("failed to create test file: %v", err)
-    }
-
-    // Run test
-    result, err := ProcessFile(testFile)
-    if err != nil {
-        t.Fatalf("ProcessFile failed: %v", err)
-    }
-
-    // Assert...
-    _ = result
-}
-```
-
-## Golden Files
-
-Testing against expected output files stored in `testdata/`.
-
-```go
-var update = flag.Bool("update", false, "update golden files")
+var update = flag.Bool("update", false, "rewrite golden files")
 
 func TestRender(t *testing.T) {
     tests := []struct {
@@ -257,209 +111,70 @@ func TestRender(t *testing.T) {
         input Template
     }{
         {"simple", Template{Name: "test"}},
-        {"complex", Template{Name: "test", Items: []string{"a", "b"}}},
+        {"with_items", Template{Name: "test", Items: []string{"a", "b"}}},
     }
 
     for _, tt := range tests {
         t.Run(tt.name, func(t *testing.T) {
             got := Render(tt.input)
-
             golden := filepath.Join("testdata", tt.name+".golden")
 
             if *update {
-                // Update golden file: go test -update
-                err := os.WriteFile(golden, got, 0644)
-                if err != nil {
-                    t.Fatalf("failed to update golden file: %v", err)
+                if err := os.WriteFile(golden, got, 0o644); err != nil {
+                    t.Fatalf("update %s: %v", golden, err)
                 }
             }
-
             want, err := os.ReadFile(golden)
             if err != nil {
-                t.Fatalf("failed to read golden file: %v", err)
+                t.Fatalf("read %s: %v", golden, err)
             }
-
             if !bytes.Equal(got, want) {
-                t.Errorf("output mismatch:\ngot:\n%s\nwant:\n%s", got, want)
+                t.Errorf("Render(%+v) mismatch with %s\ngot:\n%s\nwant:\n%s", tt.input, golden, got, want)
             }
         })
     }
 }
 ```
 
-## Mocking with Interfaces
+## Fakes
 
-### Interface-Based Mocking
-
-```go
-// Define interface for dependencies
-type UserRepository interface {
-    GetUser(id string) (*User, error)
-    SaveUser(user *User) error
-}
-
-// Production implementation
-type PostgresUserRepository struct {
-    db *sql.DB
-}
-
-func (r *PostgresUserRepository) GetUser(id string) (*User, error) {
-    // Real database query
-}
-
-// Mock implementation for tests
-type MockUserRepository struct {
-    GetUserFunc  func(id string) (*User, error)
-    SaveUserFunc func(user *User) error
-}
-
-func (m *MockUserRepository) GetUser(id string) (*User, error) {
-    return m.GetUserFunc(id)
-}
-
-func (m *MockUserRepository) SaveUser(user *User) error {
-    return m.SaveUserFunc(user)
-}
-
-// Test using mock
-func TestUserService(t *testing.T) {
-    mock := &MockUserRepository{
-        GetUserFunc: func(id string) (*User, error) {
-            if id == "123" {
-                return &User{ID: "123", Name: "Alice"}, nil
-            }
-            return nil, ErrNotFound
-        },
-    }
-
-    service := NewUserService(mock)
-
-    user, err := service.GetUserProfile("123")
-    if err != nil {
-        t.Fatalf("unexpected error: %v", err)
-    }
-    if user.Name != "Alice" {
-        t.Errorf("got name %q; want %q", user.Name, "Alice")
-    }
-}
-```
-
-## Benchmarks
-
-### Basic Benchmarks
+Fake the interface the code under test already declares for its own needs. Where there is none, use the real type or a lightweight real backend (in-memory database, `httptest.Server`).
 
 ```go
-func BenchmarkProcess(b *testing.B) {
-    data := generateTestData(1000)
-    b.ResetTimer() // Don't count setup time
-
-    for i := 0; i < b.N; i++ {
-        Process(data)
-    }
+// service package: the interface the service already depends on.
+type userStore interface {
+    GetUser(ctx context.Context, id string) (*User, error)
 }
 
-// Run: go test -bench=BenchmarkProcess -benchmem
-// Output: BenchmarkProcess-8   10000   105234 ns/op   4096 B/op   10 allocs/op
-```
-
-### Benchmark with Different Sizes
-
-```go
-func BenchmarkSort(b *testing.B) {
-    sizes := []int{100, 1000, 10000, 100000}
-
-    for _, size := range sizes {
-        b.Run(fmt.Sprintf("size=%d", size), func(b *testing.B) {
-            data := generateRandomSlice(size)
-            b.ResetTimer()
-
-            for i := 0; i < b.N; i++ {
-                // Make a copy to avoid sorting already sorted data
-                tmp := make([]int, len(data))
-                copy(tmp, data)
-                sort.Ints(tmp)
-            }
-        })
-    }
+// Test file: function fields let each test state only the behavior it needs.
+type fakeUserStore struct {
+    getUser func(ctx context.Context, id string) (*User, error)
 }
-```
 
-## Fuzzing (Go 1.18+)
+func (f fakeUserStore) GetUser(ctx context.Context, id string) (*User, error) {
+    return f.getUser(ctx, id)
+}
 
-### Basic Fuzz Test
-
-```go
-func FuzzParseJSON(f *testing.F) {
-    // Add seed corpus
-    f.Add(`{"name": "test"}`)
-    f.Add(`{"count": 123}`)
-    f.Add(`[]`)
-    f.Add(`""`)
-
-    f.Fuzz(func(t *testing.T, input string) {
-        var result map[string]interface{}
-        err := json.Unmarshal([]byte(input), &result)
-
-        if err != nil {
-            // Invalid JSON is expected for random input
-            return
-        }
-
-        // If parsing succeeded, re-encoding should work
-        _, err = json.Marshal(result)
-        if err != nil {
-            t.Errorf("Marshal failed after successful Unmarshal: %v", err)
-        }
+func TestProfile_UnknownUser(t *testing.T) {
+    svc := NewService(fakeUserStore{
+        getUser: func(context.Context, string) (*User, error) { return nil, ErrNotFound },
     })
+
+    _, err := svc.Profile(t.Context(), "missing")
+    if !errors.Is(err, ErrNotFound) {
+        t.Errorf("Profile(%q) error = %v; want %v", "missing", err, ErrNotFound)
+    }
 }
-
-// Run: go test -fuzz=FuzzParseJSON -fuzztime=30s
 ```
 
-## Test Coverage
+`t.Context()` needs Go 1.24; use `context.Background()` before that.
 
-### Running Coverage
+## HTTP handlers
 
-```bash
-# Basic coverage
-go test -cover ./...
-
-# Generate coverage profile
-go test -coverprofile=coverage.out ./...
-
-# View coverage in browser
-go tool cover -html=coverage.out
-
-# View coverage by function
-go tool cover -func=coverage.out
-
-# Coverage with race detection
-go test -race -coverprofile=coverage.out ./...
-```
-
-### Coverage as a Signal
-
-Coverage is a byproduct of following the TDD cycle and a signal for where behavior might be untested — not a goal in itself. Never write a test only to raise a percentage. Use the report to find untested paths (especially error handling and edge cases) and write behavior-named tests for them. If the repository has a configured coverage gate, respect it as a floor.
-
-| Code Type | Typical scrutiny |
-|-----------|--------|
-| Critical business logic | Should read as fully characterized by tests |
-| Public APIs | Every documented behavior covered |
-| Generated code | Exclude from analysis |
-
-### Excluding Generated Code from Coverage
+`httptest.NewRecorder` exercises a handler without a listener. Use `httptest.NewServer` instead when the test needs a real client, middleware on the transport, or timeouts.
 
 ```go
-//go:generate mockgen -source=interface.go -destination=mock_interface.go
-
-// In coverage profile, exclude with build tags:
-// go test -cover -tags=!generate ./...
-```
-
-## HTTP Handler Testing
-
-```go
-func TestAPIHandler(t *testing.T) {
+func TestUserHandler(t *testing.T) {
     tests := []struct {
         name       string
         method     string
@@ -468,129 +183,100 @@ func TestAPIHandler(t *testing.T) {
         wantStatus int
         wantBody   string
     }{
-        {
-            name:       "get user",
-            method:     http.MethodGet,
-            path:       "/users/123",
-            wantStatus: http.StatusOK,
-            wantBody:   `{"id":"123","name":"Alice"}`,
-        },
-        {
-            name:       "not found",
-            method:     http.MethodGet,
-            path:       "/users/999",
-            wantStatus: http.StatusNotFound,
-        },
-        {
-            name:       "create user",
-            method:     http.MethodPost,
-            path:       "/users",
-            body:       `{"name":"Bob"}`,
-            wantStatus: http.StatusCreated,
-        },
+        {name: "get user", method: http.MethodGet, path: "/users/123", wantStatus: http.StatusOK, wantBody: `{"id":"123","name":"Alice"}`},
+        {name: "not found", method: http.MethodGet, path: "/users/999", wantStatus: http.StatusNotFound},
+        {name: "create user", method: http.MethodPost, path: "/users", body: `{"name":"Bob"}`, wantStatus: http.StatusCreated},
     }
 
     handler := NewAPIHandler()
 
     for _, tt := range tests {
         t.Run(tt.name, func(t *testing.T) {
-            var body io.Reader
-            if tt.body != "" {
-                body = strings.NewReader(tt.body)
-            }
-
-            req := httptest.NewRequest(tt.method, tt.path, body)
+            req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
             req.Header.Set("Content-Type", "application/json")
-            w := httptest.NewRecorder()
+            rec := httptest.NewRecorder()
 
-            handler.ServeHTTP(w, req)
+            handler.ServeHTTP(rec, req)
 
-            if w.Code != tt.wantStatus {
-                t.Errorf("got status %d; want %d", w.Code, tt.wantStatus)
+            if rec.Code != tt.wantStatus {
+                t.Errorf("%s %s status = %d; want %d", tt.method, tt.path, rec.Code, tt.wantStatus)
             }
-
-            if tt.wantBody != "" && w.Body.String() != tt.wantBody {
-                t.Errorf("got body %q; want %q", w.Body.String(), tt.wantBody)
+            if tt.wantBody != "" && rec.Body.String() != tt.wantBody {
+                t.Errorf("%s %s body = %q; want %q", tt.method, tt.path, rec.Body.String(), tt.wantBody)
             }
         })
     }
 }
 ```
 
-## Testing Commands
+## Benchmarks
 
-```bash
-# Run all tests
-go test ./...
+`b.Loop()` (Go 1.24+) excludes setup before the loop from the timing and keeps the compiler from optimizing the call away. On older toolchains, use `for i := 0; i < b.N; i++` with `b.ResetTimer()` after setup.
 
-# Run tests with verbose output
-go test -v ./...
-
-# Run specific test
-go test -run TestAdd ./...
-
-# Run tests matching pattern
-go test -run "TestUser/Create" ./...
-
-# Run tests with race detector
-go test -race ./...
-
-# Run tests with coverage
-go test -cover -coverprofile=coverage.out ./...
-
-# Run short tests only
-go test -short ./...
-
-# Run tests with timeout
-go test -timeout 30s ./...
-
-# Run benchmarks
-go test -bench=. -benchmem ./...
-
-# Run fuzzing
-go test -fuzz=FuzzParse -fuzztime=30s ./...
-
-# Count test runs (for flaky test detection)
-go test -count=10 ./...
+```go
+func BenchmarkSort(b *testing.B) {
+    for _, size := range []int{100, 10_000, 1_000_000} {
+        b.Run(fmt.Sprintf("size=%d", size), func(b *testing.B) {
+            data := generateRandomSlice(size)
+            b.ReportAllocs()
+            for b.Loop() {
+                tmp := slices.Clone(data) // sort a fresh copy each iteration
+                slices.Sort(tmp)
+            }
+        })
+    }
+}
 ```
 
-## Best Practices
+Compare runs with `benchstat` over several `-count` repetitions; a single run is noise.
 
-**DO:**
-- Write tests FIRST (TDD)
-- Use table-driven tests for comprehensive coverage
-- Test behavior, not implementation
-- Use `t.Helper()` in helper functions
-- Use `t.Parallel()` for independent tests
-- Clean up resources with `t.Cleanup()`
-- Use meaningful test names that describe the scenario
+## Fuzzing
 
-**DON'T:**
-- Test private functions directly (test through public API)
-- Use `time.Sleep()` in tests (use channels or conditions)
-- Ignore flaky tests (fix or remove them)
-- Mock everything (prefer integration tests when possible)
-- Skip error path testing
+A fuzz target checks a property that holds for every input, not a specific output. Seed it with representative and boundary inputs; failing inputs are saved under `testdata/fuzz/` and then run as ordinary test cases.
 
-## Integration with CI/CD
+```go
+func FuzzParseJSON(f *testing.F) {
+    f.Add(`{"name": "test"}`)
+    f.Add(`{"nested": {"count": 1}, "list": [1, 2]}`)
+    f.Add(`{}`)
 
-```yaml
-# GitHub Actions example
-test:
-  runs-on: ubuntu-latest
-  steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-go@v5
-      with:
-        go-version: '1.22'
-
-    - name: Run tests
-      run: go test -race -coverprofile=coverage.out ./...
-
-    - name: Check coverage
-      run: |
-        go tool cover -func=coverage.out | grep total | awk '{print $3}' | \
-        awk -F'%' '{if ($1 < 80) exit 1}'
+    f.Fuzz(func(t *testing.T, input string) {
+        var v map[string]any
+        if err := json.Unmarshal([]byte(input), &v); err != nil {
+            return // invalid input is expected; the property is about valid input
+        }
+        if _, err := json.Marshal(v); err != nil {
+            t.Errorf("Marshal after Unmarshal(%q): %v", input, err)
+        }
+    })
+}
 ```
 
-**Remember**: Tests are documentation. They show how your code is meant to be used. Write them clearly and keep them up to date.
+## Time without sleeping
+
+`testing/synctest` (Go 1.25+) runs the test in a bubble with a fake clock: timers fire as soon as every goroutine in the bubble is blocked, so a test of a timeout is instant and deterministic instead of sleeping and hoping.
+
+```go
+func TestFetch_TimesOut(t *testing.T) {
+    synctest.Test(t, func(t *testing.T) {
+        ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+        defer cancel()
+
+        done := make(chan error, 1)
+        go func() { done <- waitForReady(ctx) }() // blocks until ready or ctx is done
+
+        synctest.Wait() // every goroutine in the bubble is now blocked
+        select {
+        case err := <-done:
+            t.Fatalf("waitForReady returned early: %v", err)
+        default:
+        }
+
+        time.Sleep(5 * time.Second) // advances the fake clock; no real waiting
+        synctest.Wait()
+        if err := <-done; !errors.Is(err, context.DeadlineExceeded) {
+            t.Errorf("waitForReady error = %v; want %v", err, context.DeadlineExceeded)
+        }
+    })
+}
+```

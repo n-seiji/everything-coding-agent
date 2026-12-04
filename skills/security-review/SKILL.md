@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Use when adding authentication, handling user input, working with secrets, creating API endpoints, or implementing payment/sensitive features. Provides comprehensive security checklist and patterns.
+description: Use when implementing authentication, authorization, secret handling, file uploads, or payment flows and a security checklist is needed.
 ---
 
 # Security Review Skill

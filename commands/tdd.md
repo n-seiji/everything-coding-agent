@@ -1,5 +1,5 @@
 ---
-description: Drive a change with test-driven development: TODO list, one failing test at a time, fake it / triangulate / obvious implementation, refactor while green.
+description: "Drive a change with test-driven development: TODO list, one failing test at a time, fake it / triangulate / obvious implementation, refactor while green."
 ---
 
 # TDD Command

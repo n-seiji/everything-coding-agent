@@ -64,20 +64,20 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 
 | Agent | Description |
 |-------|-------------|
-| `architect` | Software architecture specialist for system design, scalability, and technical decision-making. Use PROACTIVELY when planning new features, refactoring large systems, or making architectural decisions. |
-| `build-error-resolver` | Build and TypeScript error resolution specialist. Use PROACTIVELY when build fails or type errors occur. Fixes build/type errors only with minimal diffs, no architectural edits. Focuses on getting the build green quickly. |
-| `code-reviewer` | Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code. MUST BE USED for all code changes. |
-| `database-reviewer` | PostgreSQL database specialist for query optimization, schema design, security, and performance. Use PROACTIVELY when writing SQL, creating migrations, designing schemas, or troubleshooting database performance. Incorporates Supabase best practices. |
+| `architect` | Use when a design decision needs trade-off analysis, such as the structure of a new feature, a large refactor, or a scalability question. Read-only. |
+| `build-error-resolver` | Use when a TypeScript/JavaScript build or type check fails. Fixes the errors with minimal diffs and makes no architectural changes. |
+| `code-reviewer` | Use when asked to review a diff or recently changed code for quality, security, and maintainability. For Go changes, use go-reviewer. |
+| `database-reviewer` | Use when PostgreSQL SQL, a migration, a schema design, or a slow query needs review. Includes Supabase practices. |
 | `design-mockup-author` | Use only from the ui-directions skill, when a set of `.dc.html` artboards for a Claude Design canvas must be produced from given design tokens and component specs. |
 | `doc-updater` | Use when README, guides, or architecture docs drift from the code; regenerates and updates documentation from package scripts, env examples, and source. |
 | `e2e-runner` | Use when generating, running, or debugging Playwright end-to-end tests for a user journey; manages journeys, quarantines flaky tests, and collects screenshots, videos, and traces. |
-| `go-build-resolver` | Go build, vet, and compilation error resolution specialist. Fixes build errors, go vet issues, and linter warnings with minimal changes. Use when Go builds fail. |
-| `go-reviewer` | Expert Go code reviewer specializing in idiomatic Go, concurrency patterns, error handling, and performance. Use for all Go code changes. MUST BE USED for Go projects. |
-| `planner` | Expert planning specialist for complex features and refactoring. Use PROACTIVELY when users request feature implementation, architectural changes, or complex refactoring. Automatically activated for planning tasks. |
-| `refactor-cleaner` | Dead code cleanup and consolidation specialist. Use PROACTIVELY for removing unused code, duplicates, and refactoring. Runs analysis tools (knip, depcheck, ts-prune) to identify dead code and safely removes it. |
-| `security-reviewer` | Security vulnerability detection and remediation specialist. Use PROACTIVELY after writing code that handles user input, authentication, API endpoints, or sensitive data. Flags secrets, SSRF, injection, unsafe crypto, and OWASP Top 10 vulnerabilities. |
-| `tdd-guide` | Use when implementing a new behavior or fixing a bug: drives the change through a TODO list and small red-green-refactor cycles, with tests written as behavior statements. Also use to add characterization tests before changing unfamiliar code. |
-| `ui-verifier` | Verifies a running web app in the user's real Chrome (Claude in Chrome) and reports measured facts. Use PROACTIVELY after UI changes, before reporting work as done, and when a PR needs verification evidence (screenshots, measured values). |
+| `go-build-resolver` | Use when a Go build, go vet, or linter run fails. Fixes the errors with minimal changes. |
+| `go-reviewer` | Use when asked to review Go changes for idioms, concurrency safety, error handling, and performance. |
+| `planner` | Use when asked for an implementation plan for a multi-step feature or refactor. Produces the plan and does not edit code. |
+| `refactor-cleaner` | Use when asked to find and remove dead code or duplicates in a JS/TS project. Runs knip, depcheck, and ts-prune and removes what they confirm is unused. |
+| `security-reviewer` | Use when asked for a security review of code that handles user input, authentication, API endpoints, or secrets. |
+| `tdd-guide` | Use when asked to drive a change test-first through a TODO list and red-green-refactor cycles, or to add characterization tests before changing unfamiliar code. |
+| `ui-verifier` | Use when a UI change needs checking in the user's real Chrome (Claude in Chrome), or a PR needs verification evidence such as screenshots and measured values. |
 
 ## Skills
 
@@ -87,16 +87,18 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 - `strategic-compact` — suggests manual context compaction at logical intervals to preserve context through task phases.
 - `iterative-retrieval` — a pattern for progressively refining context retrieval to solve the subagent context problem.
 - Example template: `docs/examples/project-guidelines-skill.md` (not installed as a skill).
-- `security-review` — a security checklist and patterns for authentication, user input, secrets, API endpoints, and payment/sensitive features.
+- `security-review` — a security checklist and patterns for authentication, authorization, secret handling, file uploads, and payment flows.
 - `github-issue-ops` — issue bookkeeping: ask before setting fields, self-assign on start, keep status in sync, and link a PR into the issue's Development panel.
 - `skill-review` — review a skill you just wrote against OpenAI's skill-authoring guidance before committing it.
 
 **Language and framework**
-- `coding-standards` — TypeScript/JavaScript standards for naming, immutability, error handling, input validation, and file layout.
-- `frontend-patterns` — React/Next.js patterns for components, hooks, forms, data fetching, error boundaries, and performance-sensitive UI.
+
+These hold worked examples only. Coding conventions (naming, typing, immutability, error handling, test policy) belong in your own rules; see [Not distributed](#not-distributed).
+
+- `frontend-patterns` — worked React examples: composition, compound components, small hooks, reducers, memoization and code splitting, form validation, an error boundary with retry, keyboard and focus handling.
 - `backend-patterns` — Node.js/Express/Next.js API patterns: routes, repositories, caching, auth middleware, and background jobs.
-- `golang-patterns` — idiomatic Go patterns and conventions.
-- `golang-testing` — Go testing patterns: table-driven tests, subtests, benchmarks, fuzzing, coverage.
+- `golang-patterns` — worked Go examples: inspectable error types, functional options, cancellation and timeouts, errgroup, goroutine-leak fixes, graceful shutdown, package layout.
+- `golang-testing` — worked Go test examples: table-driven error cases, parallel subtests, helpers, golden files, fakes, HTTP handler tests, benchmarks, fuzzing, fake-clock tests with synctest.
 
 **Data**
 - `postgres-patterns` — PostgreSQL patterns for query optimization, schema design, indexing, and security.
@@ -140,6 +142,8 @@ One hook blocks tool calls outright: the new-markdown-file check (which exempts 
 ## Not distributed
 
 `rules/`, `settings.json`, and `plugins/config.json` are not plugin components per the [Claude Code plugin reference](https://code.claude.com/docs/en/plugins-reference), so manage them in your own dotfiles.
+
+The split this plugin assumes: short conventions that must always apply go in `rules/` (language-specific ones scoped with `paths`, so they load whenever a matching file is touched). This plugin carries what rules cannot: worked examples, pattern collections, agents, commands, and hooks. A skill here does not restate a convention; a skill's `paths` only hides it from the listing until a matching file is touched and does not load its body.
 
 ## Manifest gotchas
 
