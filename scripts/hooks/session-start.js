@@ -4,7 +4,7 @@
  *
  * Cross-platform (Windows, macOS, Linux)
  *
- * Runs when a new Claude Code / Codex session starts. Checks for recent
+ * Runs when a new Claude Code session starts. Checks for recent
  * session files and notifies the agent of available context to load.
  */
 

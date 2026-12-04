@@ -60,19 +60,13 @@ Hooks are defined in `hooks/hooks.json`, with implementations in `scripts/hooks/
 | Event | What it does |
 |-------|--------------|
 | `PreToolUse` (Bash) | Reminds you to use tmux for long-running commands (install, test, build, docker, etc.) when not already inside tmux. |
-| `PreToolUse` (Bash) | Reminds you to review changes before `git push`. |
 | `PreToolUse` (Write) | Blocks creation of new `.md`/`.txt` files outside a small set of exempt locations, to keep documentation consolidated. |
 | `PreCompact` | Saves state before context compaction. |
 | `SessionStart` | Loads previous context and detects the project's package manager on a new session. |
 | `PostToolUse` (Bash) | Logs the PR URL and a review command after `gh pr create`. |
-| `PostToolUse` (Bash) | Runs an async build-analysis hook after a build command, without blocking. |
-| `PostToolUse` (Edit/Write) | Auto-formats JS/TS files with Prettier after edits. |
-| `PostToolUse` (Edit/Write) | Runs a TypeScript check after editing `.ts`/`.tsx` files. |
-| `PostToolUse` (Edit/Write) | Warns about `console.log` statements left in edited JS/TS files. |
-| `Stop` | Checks for `console.log` in modified files after each response. |
 | `SessionEnd` | Persists session state. |
 
-One hook blocks tool calls outright: the new-markdown-file check (which exempts README/CLAUDE/AGENTS/CONTRIBUTING files, any `.md` under `skills/`, `agents/`, `commands/`, `docs/`, `.claude/`, `.claude-plugin/`, and files under `/tmp` or `/private/tmp`). Remove it from `hooks/hooks.json` or override it in your own settings if it gets in the way.
+One hook blocks tool calls outright: the new-markdown-file check (which exempts README/CLAUDE/AGENTS/CONTRIBUTING files, any `.md` under `skills/`, `agents/`, `docs/`, `.claude/`, `.claude-plugin/`, and files under `/tmp` or `/private/tmp`). Remove it from `hooks/hooks.json` or override it in your own settings if it gets in the way.
 
 ## Prerequisites
 
