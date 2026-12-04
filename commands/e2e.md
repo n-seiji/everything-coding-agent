@@ -6,8 +6,6 @@ description: Generate and run end-to-end tests with Playwright. Creates test jou
 
 Generate, run, or debug end-to-end tests.
 
-This command invokes the `e2e-runner` agent.
-
 ## Workflow
 
 1. Identify the target user journey and existing E2E framework. Prefer existing Playwright, Cypress, or project-specific conventions.

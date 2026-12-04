@@ -60,14 +60,13 @@ const candidates = await retrieveFiles(initialQuery);
 Assess retrieved content for relevance:
 
 ```javascript
-function evaluateRelevance(files, task) {
-  return files.map(file => ({
+const evaluateRelevance = (files, task) =>
+  files.map(file => ({
     path: file.path,
     relevance: scoreRelevance(file.content, task),
     reason: explainRelevance(file.content, task),
     missingContext: identifyGaps(file.content, task)
   }));
-}
 ```
 
 Scoring criteria:
@@ -81,26 +80,24 @@ Scoring criteria:
 Update search criteria based on evaluation:
 
 ```javascript
-function refineQuery(evaluation, previousQuery) {
-  return {
-    // Add new patterns discovered in high-relevance files
-    patterns: [...previousQuery.patterns, ...extractPatterns(evaluation)],
+const refineQuery = (evaluation, previousQuery) => ({
+  // Add new patterns discovered in high-relevance files
+  patterns: [...previousQuery.patterns, ...extractPatterns(evaluation)],
 
-    // Add terminology found in codebase
-    keywords: [...previousQuery.keywords, ...extractKeywords(evaluation)],
+  // Add terminology found in codebase
+  keywords: [...previousQuery.keywords, ...extractKeywords(evaluation)],
 
-    // Exclude confirmed irrelevant paths
-    excludes: [...previousQuery.excludes, ...evaluation
-      .filter(e => e.relevance < 0.2)
-      .map(e => e.path)
-    ],
+  // Exclude confirmed irrelevant paths
+  excludes: [...previousQuery.excludes, ...evaluation
+    .filter(e => e.relevance < 0.2)
+    .map(e => e.path)
+  ],
 
-    // Target specific gaps
-    focusAreas: evaluation
-      .flatMap(e => e.missingContext)
-      .filter(unique)
-  };
-}
+  // Target specific gaps
+  focusAreas: evaluation
+    .flatMap(e => e.missingContext)
+    .filter(unique)
+});
 ```
 
 ### Phase 4: LOOP
@@ -108,7 +105,7 @@ function refineQuery(evaluation, previousQuery) {
 Repeat with refined criteria (max 3 cycles):
 
 ```javascript
-async function iterativeRetrieve(task, maxCycles = 3) {
+const iterativeRetrieve = async (task, maxCycles = 3) => {
   let query = createInitialQuery(task);
   let bestContext = [];
 
@@ -128,7 +125,7 @@ async function iterativeRetrieve(task, maxCycles = 3) {
   }
 
   return bestContext;
-}
+};
 ```
 
 ## Practical Examples

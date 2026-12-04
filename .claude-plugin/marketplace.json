@@ -27,7 +27,6 @@
         "commands",
         "tdd",
         "code-review",
-        "security",
         "best-practices"
       ],
       "category": "workflow",
@@ -38,7 +37,6 @@
         "commands",
         "tdd",
         "code-review",
-        "security",
         "best-practices"
       ]
     }

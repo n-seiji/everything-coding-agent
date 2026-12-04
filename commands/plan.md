@@ -6,8 +6,6 @@ description: Restate requirements, assess risks, and create step-by-step impleme
 
 Produce a concrete implementation plan and wait for user confirmation before editing.
 
-This command invokes the `planner` agent.
-
 ## Workflow
 
 1. Restate the goal and constraints.

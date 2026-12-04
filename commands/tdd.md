@@ -6,8 +6,6 @@ description: "Drive a change with test-driven development: TODO list, one failin
 
 Drive implementation through tests. The goal is clean code that works — TDD is a development technique, not a testing technique.
 
-This command invokes the `tdd-guide` agent.
-
 ## Workflow
 
 1. Write a TODO list of the behaviors to build, in the language of the problem.

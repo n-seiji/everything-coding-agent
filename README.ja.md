@@ -4,7 +4,7 @@
 
 この文書は README.md の日本語版。内容が食い違う場合は英語版を正とする。
 
-Claude Code と Codex 向けの plugin。日々のコーディング作業のための agent、skill、slash command、hook をまとめて提供する: 計画立案、TDD、コード・PR レビュー、ビルドエラー修正、セキュリティレビュー、UI 検証など。
+Claude Code と Codex 向けの plugin。日々のコーディング作業のための agent、skill、slash command、hook をまとめて提供する: 計画立案、TDD、コード・PR レビュー、ビルドエラー修正、UI 検証など。
 
 ## Claude Code へのインストール
 
@@ -51,8 +51,8 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 | `/build-fix` | ビルドエラーと型エラーを段階的に修正し、各修正後にビルドを検証する。 |
 | `/code-review` | 未コミットの変更に対する、セキュリティと品質の包括的なレビュー。 |
 | `/e2e` | Playwright で end-to-end テストを生成・実行する。テストジャーニーを作成し、テストを実行し、スクリーンショット・動画・トレースを取得してアーティファクトをアップロードする。 |
-| `/go-build` | Go のビルドエラー、go vet の警告、linter の問題を段階的に修正する。最小限で surgical な修正のために go-build-resolver agent を呼び出す。 |
-| `/go-review` | イディオマティックなパターン、並行処理の安全性、エラーハンドリング、セキュリティに関する Go コードの包括的なレビュー。go-reviewer agent を呼び出す。 |
+| `/go-build` | Go のビルドエラー、go vet の警告、linter の問題を段階的に修正する。修正は最小限に留める。 |
+| `/go-review` | イディオマティックなパターン、並行処理の安全性、エラーハンドリング、セキュリティに関する Go コードの包括的なレビュー。 |
 | `/go-test` | Go の TDD ワークフロー。TODO リストを作り、失敗するテーブル駆動テストを 1 つずつ書いてから実装する。`go test -race` で検証し、カバレッジは目標ではなく手がかりとして扱う。 |
 | `/plan` | 要件を整理し直し、リスクを評価し、段階的な実装計画を作成する。コードに触れる前に確認を待つ。 |
 | `/refactor-clean` | デッドコードを特定して安全に削除し、各削除の前後でテストを検証する。 |
@@ -66,19 +66,7 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 
 | Agent | Description |
 |-------|-------------|
-| `architect` | 設計判断にトレードオフの分析が要るときに使う。新機能の構造、大きなリファクタリング、スケーラビリティの検討など。読み取り専用。 |
-| `build-error-resolver` | TypeScript/JavaScript のビルドや型チェックが失敗したときに使う。最小限の diff でエラーを直し、アーキテクチャは変えない。 |
-| `code-reviewer` | diff や直近に変更したコードのレビュー（品質、セキュリティ、保守性）を頼まれたときに使う。Go の変更には go-reviewer を使う。 |
-| `database-reviewer` | PostgreSQL の SQL、マイグレーション、スキーマ設計、遅いクエリのレビューが要るときに使う。Supabase のプラクティスを含む。 |
 | `design-mockup-author` | ui-directions skill からのみ使う。与えられたデザイントークンとコンポーネント仕様から、Claude Design canvas 用の `.dc.html` artboard 一式を生成する必要があるときに使う。 |
-| `doc-updater` | README、ガイド、アーキテクチャ文書がコードから乖離したときに使う。package のスクリプト、env の例、ソースコードからドキュメントを再生成・更新する。 |
-| `e2e-runner` | ユーザージャーニーの Playwright end-to-end テストを生成・実行・デバッグするときに使う。ジャーニーを管理し、flaky なテストを隔離し、スクリーンショット・動画・トレースを収集する。 |
-| `go-build-resolver` | Go のビルド、go vet、linter が失敗したときに使う。最小限の変更でエラーを直す。 |
-| `go-reviewer` | Go の変更のレビュー（イディオム、並行処理の安全性、エラーハンドリング、パフォーマンス）を頼まれたときに使う。 |
-| `planner` | 複数ステップにわたる機能やリファクタリングの実装計画を頼まれたときに使う。計画を作るだけで、コードは編集しない。 |
-| `refactor-cleaner` | JS/TS プロジェクトのデッドコードや重複の検出と削除を頼まれたときに使う。knip、depcheck、ts-prune を実行し、未使用と確認できたものを削除する。 |
-| `security-reviewer` | ユーザー入力、認証、API エンドポイント、シークレットを扱うコードのセキュリティレビューを頼まれたときに使う。 |
-| `tdd-guide` | TODO リストと red-green-refactor のサイクルでテスト先行に変更を進めるよう頼まれたとき、または見慣れないコードを変える前に特性化テストを足すときに使う。 |
 | `ui-verifier` | UI の変更をユーザーの実際の Chrome（Claude in Chrome）で確かめる必要があるとき、または PR にスクリーンショットや計測値などの検証エビデンスが要るときに使う。 |
 
 ## Skills
@@ -89,8 +77,6 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 - `strategic-compact` — タスクのフェーズを通じてコンテキストを保持するため、論理的な区切りで手動でのコンテキスト圧縮を提案する。
 - `iterative-retrieval` — subagent のコンテキスト問題を解決するために、コンテキスト取得を段階的に洗練させていくパターン。
 - サンプルテンプレート: `docs/examples/project-guidelines-skill.md`（skill としてはインストールされない）。
-- `security-review` — 認証、認可、シークレットの扱い、ファイルアップロード、決済フローのためのセキュリティチェックリストとパターン。
-- `github-issue-ops` — issue の管理: フィールドを設定する前に確認する、着手時に自分を assign する、status を同期する、PR を issue の Development パネルに紐づける。
 - `skill-review` — 書いたばかりの skill を、commit する前に OpenAI の skill 執筆ガイダンスに照らしてレビューする。
 
 **言語とフレームワーク**
@@ -98,7 +84,6 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 ここにあるのは実例だけ。コーディング規約（命名、型、不変、エラーハンドリング、テストの方針）は自分の rules に置く。[Not distributed](#not-distributed) を参照。
 
 - `frontend-patterns` — React の実例集: コンポジション、compound components、小さな hook、reducer、メモ化とコード分割、フォームの検証、リトライ付きの error boundary、キーボードとフォーカスの扱い。
-- `backend-patterns` — ルーティング、リポジトリ、キャッシュ、認証ミドルウェア、バックグラウンドジョブに関する Node.js/Express/Next.js API のパターン。
 - `golang-patterns` — Go の実例集: 呼び出し側が判別できるエラー型、functional options、キャンセルとタイムアウト、errgroup、goroutine リークの直し方、graceful shutdown、パッケージ構成。
 - `golang-testing` — Go のテストの実例集: エラーケースを含むテーブル駆動テスト、並列サブテスト、ヘルパー、golden file、fake、HTTP ハンドラのテスト、ベンチマーク、fuzzing、synctest による fake clock のテスト。
 
@@ -110,7 +95,7 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 - `ui-verify` — Claude in Chrome を介して実ブラウザで UI の変更を検証する。
 
 **個人の好み**
-- `seiji-communication-prefs`、`seiji-judgment-prefs`、`seiji-tech-prefs`、`seiji-workflow-prefs` — メンテナーの作業上の好み（コミュニケーションスタイル、意思決定、コーディング／技術的な好み、ワークフローの習慣）。自分自身の好み skill を作るテンプレートとして有用。
+- `seiji-workflow-prefs` — メンテナーの開発の進め方（計画を先に示す、実装を任せる、worktree、draft PR、レビューコメント）。自分用の skill を作るテンプレートとして有用。
 
 ## Hooks
 

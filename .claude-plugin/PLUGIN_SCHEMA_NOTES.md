@@ -43,7 +43,7 @@ Even if there is only one entry, strings are not accepted.
 
 ```json
 {
-  "agents": ["./agents/planner.md"]
+  "agents": ["./agents/ui-verifier.md"]
 }
 ```
 
@@ -66,9 +66,8 @@ Instead, enumerate agent files explicitly:
 ```json
 {
   "agents": [
-    "./agents/planner.md",
-    "./agents/architect.md",
-    "./agents/code-reviewer.md"
+    "./agents/ui-verifier.md",
+    "./agents/design-mockup-author.md"
   ]
 }
 ```
@@ -126,8 +125,8 @@ Avoid cleverness. Be explicit.
 {
   "version": "2.0.0",
   "agents": [
-    "./agents/planner.md",
-    "./agents/code-reviewer.md"
+    "./agents/ui-verifier.md",
+    "./agents/design-mockup-author.md"
   ],
   "commands": ["./commands/"],
   "skills": ["./skills/"]

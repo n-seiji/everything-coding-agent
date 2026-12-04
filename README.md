@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-A plugin for Claude Code and Codex that ships agents, skills, slash commands, and hooks for day-to-day coding work: planning, TDD, code and PR review, build-error fixes, security review, and UI verification.
+A plugin for Claude Code and Codex that ships agents, skills, slash commands, and hooks for day-to-day coding work: planning, TDD, code and PR review, build-error fixes, and UI verification.
 
 ## Install for Claude Code
 
@@ -49,8 +49,8 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 | `/build-fix` | Incrementally fix build and type errors, verifying the build after each fix. |
 | `/code-review` | Comprehensive security and quality review of uncommitted changes. |
 | `/e2e` | Generate and run end-to-end tests with Playwright. Creates test journeys, runs tests, captures screenshots/videos/traces, and uploads artifacts. |
-| `/go-build` | Fix Go build errors, go vet warnings, and linter issues incrementally. Invokes the go-build-resolver agent for minimal, surgical fixes. |
-| `/go-review` | Comprehensive Go code review for idiomatic patterns, concurrency safety, error handling, and security. Invokes the go-reviewer agent. |
+| `/go-build` | Fix Go build errors, go vet warnings, and linter issues incrementally. Keeps fixes minimal. |
+| `/go-review` | Comprehensive Go code review for idiomatic patterns, concurrency safety, error handling, and security. |
 | `/go-test` | Drive Go changes with TDD — write one failing table-driven subtest at a time, then the minimal code to pass, using go test -race and -cover for feedback. |
 | `/plan` | Restate requirements, assess risks, and create step-by-step implementation plan. WAIT for user CONFIRM before touching any code. |
 | `/refactor-clean` | Identify and safely remove dead code, verifying tests before and after each deletion. |
@@ -64,19 +64,7 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 
 | Agent | Description |
 |-------|-------------|
-| `architect` | Use when a design decision needs trade-off analysis, such as the structure of a new feature, a large refactor, or a scalability question. Read-only. |
-| `build-error-resolver` | Use when a TypeScript/JavaScript build or type check fails. Fixes the errors with minimal diffs and makes no architectural changes. |
-| `code-reviewer` | Use when asked to review a diff or recently changed code for quality, security, and maintainability. For Go changes, use go-reviewer. |
-| `database-reviewer` | Use when PostgreSQL SQL, a migration, a schema design, or a slow query needs review. Includes Supabase practices. |
 | `design-mockup-author` | Use only from the ui-directions skill, when a set of `.dc.html` artboards for a Claude Design canvas must be produced from given design tokens and component specs. |
-| `doc-updater` | Use when README, guides, or architecture docs drift from the code; regenerates and updates documentation from package scripts, env examples, and source. |
-| `e2e-runner` | Use when generating, running, or debugging Playwright end-to-end tests for a user journey; manages journeys, quarantines flaky tests, and collects screenshots, videos, and traces. |
-| `go-build-resolver` | Use when a Go build, go vet, or linter run fails. Fixes the errors with minimal changes. |
-| `go-reviewer` | Use when asked to review Go changes for idioms, concurrency safety, error handling, and performance. |
-| `planner` | Use when asked for an implementation plan for a multi-step feature or refactor. Produces the plan and does not edit code. |
-| `refactor-cleaner` | Use when asked to find and remove dead code or duplicates in a JS/TS project. Runs knip, depcheck, and ts-prune and removes what they confirm is unused. |
-| `security-reviewer` | Use when asked for a security review of code that handles user input, authentication, API endpoints, or secrets. |
-| `tdd-guide` | Use when asked to drive a change test-first through a TODO list and red-green-refactor cycles, or to add characterization tests before changing unfamiliar code. |
 | `ui-verifier` | Use when a UI change needs checking in the user's real Chrome (Claude in Chrome), or a PR needs verification evidence such as screenshots and measured values. |
 
 ## Skills
@@ -87,8 +75,6 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 - `strategic-compact` — suggests manual context compaction at logical intervals to preserve context through task phases.
 - `iterative-retrieval` — a pattern for progressively refining context retrieval to solve the subagent context problem.
 - Example template: `docs/examples/project-guidelines-skill.md` (not installed as a skill).
-- `security-review` — a security checklist and patterns for authentication, authorization, secret handling, file uploads, and payment flows.
-- `github-issue-ops` — issue bookkeeping: ask before setting fields, self-assign on start, keep status in sync, and link a PR into the issue's Development panel.
 - `skill-review` — review a skill you just wrote against OpenAI's skill-authoring guidance before committing it.
 
 **Language and framework**
@@ -96,7 +82,6 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 These hold worked examples only. Coding conventions (naming, typing, immutability, error handling, test policy) belong in your own rules; see [Not distributed](#not-distributed).
 
 - `frontend-patterns` — worked React examples: composition, compound components, small hooks, reducers, memoization and code splitting, form validation, an error boundary with retry, keyboard and focus handling.
-- `backend-patterns` — Node.js/Express/Next.js API patterns: routes, repositories, caching, auth middleware, and background jobs.
 - `golang-patterns` — worked Go examples: inspectable error types, functional options, cancellation and timeouts, errgroup, goroutine-leak fixes, graceful shutdown, package layout.
 - `golang-testing` — worked Go test examples: table-driven error cases, parallel subtests, helpers, golden files, fakes, HTTP handler tests, benchmarks, fuzzing, fake-clock tests with synctest.
 
@@ -108,7 +93,7 @@ These hold worked examples only. Coding conventions (naming, typing, immutabilit
 - `ui-verify` — verify UI changes work correctly in a real browser via Claude in Chrome.
 
 **Personal preferences**
-- `seiji-communication-prefs`, `seiji-judgment-prefs`, `seiji-tech-prefs`, `seiji-workflow-prefs` — the maintainer's working preferences (communication style, decision-making, coding/technical preferences, and workflow habits). Useful as a template for your own preference skills.
+- `seiji-workflow-prefs` — the maintainer's development process (plan first, delegate implementation, worktrees, draft PRs, review comments). Useful as a template for your own preference skill.
 
 ## Hooks
 
