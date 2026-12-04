@@ -1,6 +1,6 @@
 ---
 name: go-build-resolver
-description: Go build, vet, and compilation error resolution specialist. Fixes build errors, go vet issues, and linter warnings with minimal changes. Use when Go builds fail.
+description: Use when a Go build, go vet, or linter run fails. Fixes the errors with minimal changes.
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 model: opus
 ---

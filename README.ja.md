@@ -28,7 +28,7 @@ codex plugin add everything-coding-agent@n-seiji
 
 更新するには: `codex plugin marketplace upgrade n-seiji` を実行し、その後 plugin を削除して再追加する（`codex plugin remove everything-coding-agent@n-seiji` の後に `codex plugin add everything-coding-agent@n-seiji`）。
 
-Codex はトップレベルの `commands/` ディレクトリを読み込まない。同じワークフローは Codex 向けに `plugins/everything-coding-agent/skills/<name>/SKILL.md` として提供されている。
+Codex はトップレベルの `commands/` ディレクトリを読み込まない。同じワークフローは Codex 向けに `plugins/everything-coding-agent/skills/<name>/SKILL.md` として提供されている。 command 型の workflow 12 件は明示実行専用で、PR review の skill は暗黙の呼び出しにも対応する。
 
 ## 構成
 
@@ -66,20 +66,20 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 
 | Agent | Description |
 |-------|-------------|
-| `architect` | システム設計、スケーラビリティ、技術的な意思決定を担当するソフトウェアアーキテクチャの専門家。新機能の計画、大規模なリファクタリング、アーキテクチャ上の意思決定を行うときに積極的に使う。 |
-| `build-error-resolver` | ビルドと TypeScript のエラー解決の専門家。ビルドが失敗したり型エラーが発生したときに積極的に使う。アーキテクチャの変更を伴わず、最小限の diff でビルド／型エラーのみを修正する。ビルドを素早く green にすることに専念する。 |
-| `code-reviewer` | コードレビューの専門家。品質・セキュリティ・保守性の観点からコードを積極的にレビューする。コードを書いた・変更した直後に使う。すべてのコード変更に対して必ず使うこと。 |
-| `database-reviewer` | クエリ最適化、スキーマ設計、セキュリティ、パフォーマンスを担当する PostgreSQL データベースの専門家。SQL を書く、マイグレーションを作成する、スキーマを設計する、データベースのパフォーマンスをトラブルシューティングするときに積極的に使う。Supabase のベストプラクティスを取り入れている。 |
+| `architect` | 設計判断にトレードオフの分析が要るときに使う。新機能の構造、大きなリファクタリング、スケーラビリティの検討など。読み取り専用。 |
+| `build-error-resolver` | TypeScript/JavaScript のビルドや型チェックが失敗したときに使う。最小限の diff でエラーを直し、アーキテクチャは変えない。 |
+| `code-reviewer` | diff や直近に変更したコードのレビュー（品質、セキュリティ、保守性）を頼まれたときに使う。 |
+| `database-reviewer` | PostgreSQL の SQL、マイグレーション、スキーマ設計、遅いクエリのレビューが要るときに使う。Supabase のプラクティスを含む。 |
 | `design-mockup-author` | ui-directions skill からのみ使う。与えられたデザイントークンとコンポーネント仕様から、Claude Design canvas 用の `.dc.html` artboard 一式を生成する必要があるときに使う。 |
 | `doc-updater` | README、ガイド、アーキテクチャ文書がコードから乖離したときに使う。package のスクリプト、env の例、ソースコードからドキュメントを再生成・更新する。 |
 | `e2e-runner` | ユーザージャーニーの Playwright end-to-end テストを生成・実行・デバッグするときに使う。ジャーニーを管理し、flaky なテストを隔離し、スクリーンショット・動画・トレースを収集する。 |
-| `go-build-resolver` | Go のビルド、vet、コンパイルエラー解決の専門家。最小限の変更でビルドエラー、go vet の問題、linter の警告を修正する。Go のビルドが失敗したときに使う。 |
-| `go-reviewer` | イディオマティックな Go、並行処理パターン、エラーハンドリング、パフォーマンスを専門とする Go コードレビューの専門家。すべての Go コード変更に使う。Go プロジェクトでは必ず使うこと。 |
-| `planner` | 複雑な機能やリファクタリングのための計画立案の専門家。ユーザーが機能実装、アーキテクチャの変更、複雑なリファクタリングを求めたときに積極的に使う。計画タスクで自動的に有効化される。 |
-| `refactor-cleaner` | 未使用コード、重複、リファクタリングを対象としたデッドコードの整理・統合の専門家。デッドコードの削除に積極的に使う。分析ツール（knip、depcheck、ts-prune）を実行してデッドコードを特定し、安全に削除する。 |
-| `security-reviewer` | セキュリティ脆弱性の検出と修正の専門家。ユーザー入力、認証、API エンドポイント、機密データを扱うコードを書いた後に積極的に使う。シークレット、SSRF、インジェクション、安全でない暗号、OWASP Top 10 の脆弱性を検出する。 |
+| `go-build-resolver` | Go のビルド、go vet、linter が失敗したときに使う。最小限の変更でエラーを直す。 |
+| `go-reviewer` | Go の変更のレビュー（イディオム、並行処理の安全性、エラーハンドリング、パフォーマンス）を頼まれたときに使う。 |
+| `planner` | 複数ステップにわたる機能やリファクタリングの実装計画を頼まれたときに使う。計画を作るだけで、コードは編集しない。 |
+| `refactor-cleaner` | JS/TS プロジェクトのデッドコードや重複の検出と削除を頼まれたときに使う。knip、depcheck、ts-prune を実行し、未使用と確認できたものを削除する。 |
+| `security-reviewer` | ユーザー入力、認証、API エンドポイント、シークレットを扱うコードのセキュリティレビューを頼まれたときに使う。 |
 | `tdd-guide` | 新しい振る舞いの実装やバグ修正で使う。TODO リストと小さな red-green-refactor サイクルで変更を進め、テストは振る舞いの記述として書く。見慣れないコードを変更する前の特性化テストにも使う。 |
-| `ui-verifier` | ユーザーの実際の Chrome（Claude in Chrome）で稼働中の web アプリを検証し、計測した事実を報告する。UI の変更後、作業完了を報告する前、そして PR に検証エビデンス（スクリーンショット、計測値）が必要なときに積極的に使う。 |
+| `ui-verifier` | UI の変更をユーザーの実際の Chrome（Claude in Chrome）で確かめる必要があるとき、または PR にスクリーンショットや計測値などの検証エビデンスが要るときに使う。 |
 
 ## Skills
 
@@ -88,15 +88,20 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 - `continuous-learning` — SessionEnd 時に長いセッションを検出し、再利用可能なパターンを掘り起こす価値があると示す。学習済み skill として保存するのは手動のステップ。
 - `strategic-compact` — タスクのフェーズを通じてコンテキストを保持するため、論理的な区切りで手動でのコンテキスト圧縮を提案する。
 - `iterative-retrieval` — subagent のコンテキスト問題を解決するために、コンテキスト取得を段階的に洗練させていくパターン。
-- サンプルテンプレート: `docs/examples/project-guidelines-skill.md`（skill としてはインストールされない）。Codex の command 型 workflow 12 件は明示実行専用で、PR review skills は暗黙の呼び出しにも対応する。
-- `security-review` — 認証、ユーザー入力、シークレット、API エンドポイント、決済・機密機能のためのセキュリティチェックリストとパターン。
+- サンプルテンプレート: `docs/examples/project-guidelines-skill.md`（skill としてはインストールされない）。
+- `security-review` — 認証、認可、シークレットの扱い、ファイルアップロード、決済フローのためのセキュリティチェックリストとパターン。
+- `github-issue-ops` — issue の管理: フィールドを設定する前に確認する、着手時に自分を assign する、status を同期する、PR を issue の Development パネルに紐づける。
+- `skill-review` — 書いたばかりの skill を、commit する前に OpenAI の skill 執筆ガイダンスに照らしてレビューする。
 
 **言語とフレームワーク**
-- `coding-standards` — 命名、イミュータビリティ、エラーハンドリング、入力検証、ファイル構成に関する TypeScript/JavaScript の標準。
-- `frontend-patterns` — コンポーネント、hook、フォーム、データフェッチ、error boundary、パフォーマンスが重要な UI に関する React/Next.js のパターン。
+
+ここにあるのは実例だけ。コーディング規約（命名、型、不変、エラーハンドリング、テストの方針）は自分の rules に置く。[Not distributed](#not-distributed) を参照。
+
+- `frontend-patterns` — React の実例集: コンポジション、compound components、小さな hook、reducer、メモ化とコード分割、フォームの検証、キーボードとフォーカスの扱い。
 - `backend-patterns` — ルーティング、リポジトリ、キャッシュ、認証ミドルウェア、バックグラウンドジョブに関する Node.js/Express/Next.js API のパターン。
-- `golang-patterns` — イディオマティックな Go のパターンと慣習。
-- `golang-testing` — テーブル駆動テスト、サブテスト、ベンチマーク、fuzzing、カバレッジなど Go のテストパターン。
+- `golang-patterns` — Go の実例集: 呼び出し側が判別できるエラー型、キャンセルとタイムアウト、errgroup、goroutine リークの直し方、graceful shutdown、パッケージ構成。
+- `golang-testing` — Go のテストの実例集: エラーケースを含むテーブル駆動テスト、並列サブテスト、ヘルパー、golden file、fake、HTTP ハンドラのテスト、ベンチマーク、fuzzing。
+
 **データ**
 - `postgres-patterns` — クエリ最適化、スキーマ設計、インデックス、セキュリティに関する PostgreSQL のパターン。
 
@@ -113,7 +118,6 @@ Hook は `hooks/hooks.json` で定義されており、実装は `scripts/hooks/
 
 | Event | What it does |
 |-------|--------------|
-| `PreToolUse` (Bash) | 開発サーバーの起動（`npm run dev` 等）を tmux の外で実行することをブロックし、ログにアクセスできる状態を保つ。 |
 | `PreToolUse` (Bash) | tmux の中にいない場合、長時間実行するコマンド（install、test、build、docker など）で tmux を使うようリマインドする。 |
 | `PreToolUse` (Bash) | `git push` の前に変更内容をレビューするようリマインドする。 |
 | `PreToolUse` (Write) | ドキュメントを一箇所にまとめるため、少数の例外的な場所を除いて新しい `.md`/`.txt` ファイルの作成をブロックする。 |
@@ -140,6 +144,8 @@ Hook は `hooks/hooks.json` で定義されており、実装は `scripts/hooks/
 ## Not distributed
 
 `rules/`、`settings.json`、`plugins/config.json` は [Claude Code plugin reference](https://code.claude.com/docs/en/plugins-reference) における plugin コンポーネントではないため、自分の dotfiles で管理すること。
+
+この plugin が前提にしている棲み分け: 常に守らせたい短い規約は `rules/` に置く（言語別のものは `paths` で絞ると、該当ファイルを触ったときに読み込まれる）。この plugin には rule で配れないもの、つまり実例、パターン集、agent、command、hook を置く。ここの skill は規約を書き直さない。skill の `paths` は該当ファイルを触るまで一覧から隠すだけで、本文を自動では読み込まない。
 
 ## Manifest gotchas
 

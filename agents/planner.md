@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Expert planning specialist for complex features and refactoring. Use PROACTIVELY when users request feature implementation, architectural changes, or complex refactoring. Automatically activated for planning tasks.
+description: Use when asked for an implementation plan for a multi-step feature or refactor. Produces the plan and does not edit code.
 tools: ["Read", "Grep", "Glob"]
 model: opus
 ---

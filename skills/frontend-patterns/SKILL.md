@@ -1,17 +1,17 @@
 ---
 name: frontend-patterns
-description: Use when building React/Next.js components, hooks, forms, data fetching, error boundaries, or performance-sensitive UI.
+description: Use when a React component needs a worked example of composition, compound components, a small custom hook, a reducer, memoization or code splitting, form validation, or keyboard and focus handling.
 ---
 
-# Frontend Development Patterns
+# React patterns
 
-React/Next.js patterns for maintainable, performant user interfaces. Components are arrow functions with `Readonly` props; arrays passed as props/args are `readonly`; no `enum`; no `any`.
+Worked examples for component structure. Conventions (typing, naming, where each kind of state lives, error boundaries, test layout) are out of scope: follow the project's rules, and match the surrounding code where it already does something differently. Reach for a pattern here when the component's real complexity calls for it, not before.
 
-## Component Patterns
+## Composition
 
-### Composition over inheritance
+Pass children instead of adding a prop for every variation.
 
-```typescript
+```tsx
 type CardProps = Readonly<{
   children: React.ReactNode;
   variant?: "default" | "outlined";
@@ -20,45 +20,53 @@ type CardProps = Readonly<{
 export const Card = ({ children, variant = "default" }: CardProps) => (
   <div className={`card card-${variant}`}>{children}</div>
 );
+
 export const CardHeader = ({ children }: Readonly<{ children: React.ReactNode }>) => (
   <div className="card-header">{children}</div>
 );
 
-// Usage: <Card><CardHeader>Title</CardHeader></Card>
+// <Card><CardHeader>Title</CardHeader>…</Card>
 ```
 
-### Compound components
+## Compound components
 
-Share implicit state between related components via context, rather than prop-drilling.
+Related parts share state through a context private to the family, so the caller arranges the parts freely without threading props. The value is memoized so consumers re-render only when it changes.
 
-```typescript
+```tsx
 type TabsContextValue = Readonly<{ activeTab: string; setActiveTab: (tab: string) => void }>;
+
 const TabsContext = createContext<TabsContextValue | undefined>(undefined);
+
+const useTabs = (): TabsContextValue => {
+  const context = useContext(TabsContext);
+  if (!context) throw new Error("Tab must be rendered inside Tabs");
+  return context;
+};
 
 export const Tabs = ({ children, defaultTab }: Readonly<{ children: React.ReactNode; defaultTab: string }>) => {
   const [activeTab, setActiveTab] = useState(defaultTab);
-  return <TabsContext.Provider value={{ activeTab, setActiveTab }}>{children}</TabsContext.Provider>;
+  const value = useMemo(() => ({ activeTab, setActiveTab }), [activeTab]);
+  return <TabsContext.Provider value={value}>{children}</TabsContext.Provider>;
 };
 
 export const Tab = ({ id, children }: Readonly<{ id: string; children: React.ReactNode }>) => {
-  const context = useContext(TabsContext);
-  if (!context) throw new Error("Tab must be used within Tabs");
+  const { activeTab, setActiveTab } = useTabs();
   return (
-    <button className={context.activeTab === id ? "active" : ""} onClick={() => context.setActiveTab(id)}>
+    <button role="tab" aria-selected={activeTab === id} onClick={() => setActiveTab(id)}>
       {children}
     </button>
   );
 };
 ```
 
-## Custom Hooks
+## Small hooks
 
-Build small, composable hooks; keep each hook focused on one concern (see the project's testability rules: pure logic in, side effects isolated).
+One concern per hook; return a stable shape.
 
-```typescript
+```tsx
 export const useToggle = (initialValue = false): readonly [boolean, () => void] => {
   const [value, setValue] = useState(initialValue);
-  const toggle = useCallback(() => setValue((v) => !v), []);
+  const toggle = useCallback(() => setValue((current) => !current), []);
   return [value, toggle] as const;
 };
 
@@ -70,83 +78,53 @@ export const useDebounce = <T,>(value: T, delayMs: number): T => {
   }, [value, delayMs]);
   return debounced;
 };
-
-// Async fetch hook: expose { data, error, loading, refetch }
-type UseQueryOptions<T> = Readonly<{
-  onSuccess?: (data: T) => void;
-  onError?: (error: Error) => void;
-  enabled?: boolean;
-}>;
-
-export const useQuery = <T,>(key: string, fetcher: () => Promise<T>, options?: UseQueryOptions<T>) => {
-  const [state, setState] = useState<{ data: T | null; error: Error | null; loading: boolean }>({
-    data: null,
-    error: null,
-    loading: false,
-  });
-
-  const refetch = useCallback(async () => {
-    setState((s) => ({ ...s, loading: true, error: null }));
-    try {
-      const result = await fetcher();
-      setState({ data: result, error: null, loading: false });
-      options?.onSuccess?.(result);
-    } catch (err) {
-      const error = err as Error;
-      setState((s) => ({ ...s, error, loading: false }));
-      options?.onError?.(error);
-    }
-  }, [fetcher, options]);
-
-  useEffect(() => {
-    if (options?.enabled !== false) void refetch();
-  }, [key, refetch, options?.enabled]);
-
-  return { ...state, refetch };
-};
 ```
 
-Prefer a data-fetching library (TanStack Query, SWR) over hand-rolled `useQuery` for real server state; the pattern above is the shape to replicate if one isn't available.
+## Reducer for local state that changes together
 
-## State Management: Context + Reducer
+When several pieces of UI state move as one, model the transitions as a discriminated union so the compiler checks every case.
 
-Use for state shared across a subtree that changes together. Model actions as a discriminated union, not an `enum`.
+```tsx
+type State = Readonly<{ selectedIds: readonly string[]; isEditing: boolean }>;
 
-```typescript
-type State = Readonly<{ items: Item[]; selected: Item | null; loading: boolean }>;
 type Action =
-  | { type: "setItems"; payload: readonly Item[] }
-  | { type: "select"; payload: Item }
-  | { type: "setLoading"; payload: boolean };
+  | Readonly<{ type: "toggle"; id: string }>
+  | Readonly<{ type: "clear" }>
+  | Readonly<{ type: "setEditing"; isEditing: boolean }>;
 
 const reducer = (state: State, action: Action): State => {
   switch (action.type) {
-    case "setItems":
-      return { ...state, items: [...action.payload] };
-    case "select":
-      return { ...state, selected: action.payload };
-    case "setLoading":
-      return { ...state, loading: action.payload };
+    case "toggle":
+      return {
+        ...state,
+        selectedIds: state.selectedIds.includes(action.id)
+          ? state.selectedIds.filter((id) => id !== action.id)
+          : [...state.selectedIds, action.id],
+      };
+    case "clear":
+      return { ...state, selectedIds: [] };
+    case "setEditing":
+      return { ...state, isEditing: action.isEditing };
   }
 };
 ```
 
-Prefer `useState`/`useReducer` for local UI state, router search params for URL state, and a data-fetching library for server state — reach for Context only when state is genuinely shared and updates infrequently.
+## Performance
 
-## Performance Optimization
+Measure first; memoization has a cost and only helps when the inputs are actually stable.
 
-```typescript
-// Memoize expensive computation and stable callbacks
+```tsx
+// Derived data that is expensive to recompute
 const sortedItems = useMemo(() => [...items].sort((a, b) => b.volume - a.volume), [items]);
-const handleSearch = useCallback((query: string) => setSearchQuery(query), []);
 
-// Wrap pure leaf components
+// A pure leaf that re-renders often with the same props
 export const ItemCard = React.memo(({ item }: Readonly<{ item: Item }>) => (
   <div className="item-card">{item.name}</div>
 ));
 
-// Code-split heavy components
+// A heavy component most visits never need
 const HeavyChart = lazy(() => import("./HeavyChart"));
+
 export const Dashboard = () => (
   <Suspense fallback={<Spinner />}>
     <HeavyChart />
@@ -154,56 +132,24 @@ export const Dashboard = () => (
 );
 ```
 
-For long lists, virtualize with a library such as `@tanstack/react-virtual` rather than rendering every row — render only the visible window plus a small overscan buffer.
+For long lists, render only the visible window plus a small overscan with a virtualization library such as `@tanstack/react-virtual`.
 
-## Forms
+## Form validation
 
-Validate on submit (and optionally on blur), keep errors in local state, and never mutate `formData` directly.
+Keep validation a pure function from values to errors so it can be tested without rendering. Use the project's form and schema libraries when it has them; this is the shape for a form too small to need one.
 
-```typescript
+```tsx
 type FormValues = Readonly<{ name: string; endDate: string }>;
-type FormErrors = Readonly<{ name?: string; endDate?: string }>;
+type FormErrors = Readonly<Partial<Record<keyof FormValues, string>>>;
 
-const validate = (values: FormValues): FormErrors => {
-  const errors: { name?: string; endDate?: string } = {};
-  if (!values.name.trim()) errors.name = "Name is required";
-  if (!values.endDate) errors.endDate = "End date is required";
-  return errors;
-};
+const validate = (values: FormValues): FormErrors => ({
+  ...(values.name.trim() ? {} : { name: "Name is required" }),
+  ...(values.endDate ? {} : { endDate: "End date is required" }),
+});
 ```
 
-Prefer a form library (React Hook Form, Formik) for anything beyond a couple of fields; hand-rolled state works for simple cases.
+## Keyboard and focus
 
-## Error Boundaries
-
-Wrap page-level and section-level UI in an error boundary with a retry path, ideally paired with your data-fetching library's reset mechanism (e.g. TanStack Query's `QueryErrorResetBoundary`).
-
-```typescript
-type BoundaryState = Readonly<{ hasError: boolean; error: Error | null }>;
-
-export class ErrorBoundary extends React.Component<Readonly<{ children: React.ReactNode }>, BoundaryState> {
-  state: BoundaryState = { hasError: false, error: null };
-  static getDerivedStateFromError(error: Error): BoundaryState {
-    return { hasError: true, error };
-  }
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="error-fallback">
-          <p>{this.state.error?.message}</p>
-          <button onClick={() => this.setState({ hasError: false })}>Try again</button>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
-```
-
-## Accessibility
-
-- Support keyboard navigation on any interactive widget (arrow keys, `Enter`, `Escape`) and expose the right ARIA role/state (`role="combobox"`, `aria-expanded`).
-- On opening a modal/dialog, move focus into it (`aria-modal="true"`); on close, restore focus to the element that opened it.
-- Prefer semantic HTML elements over ARIA roles bolted onto generic `div`s wherever the semantics match.
-
-**Remember**: choose the pattern that fits the component's actual complexity — don't add abstraction (context, virtualization, compound components) before it's needed.
+- Prefer the semantic element (`button`, `dialog`, `details`) over an ARIA role on a `div`; the element brings keyboard behavior with it.
+- A custom widget needs the full keyboard contract for its role (arrow keys, `Enter`, `Escape`) and the matching state attributes (`aria-expanded`, `aria-selected`).
+- Opening a dialog moves focus into it and traps it there; closing returns focus to the element that opened it.
