@@ -149,7 +149,7 @@ res.setHeader('Set-Cookie',
 
 #### Authorization Checks
 ```typescript
-export async function deleteUser(userId: string, requesterId: string) {
+export const deleteUser = async (userId: string, requesterId: string) => {
   // ALWAYS verify authorization first
   const requester = await db.users.findUnique({
     where: { id: requesterId }
@@ -236,7 +236,7 @@ const securityHeaders = [
 ```typescript
 import { csrf } from '@/lib/csrf'
 
-export async function POST(request: Request) {
+export const POST = async (request: Request) => {
   const token = request.headers.get('X-CSRF-Token')
 
   if (!csrf.verify(token)) {
@@ -300,12 +300,12 @@ app.use('/api/search', searchLimiter)
 #### Logging
 ```typescript
 // ❌ WRONG: Logging sensitive data
-console.log('User login:', { email, password })
-console.log('Payment:', { cardNumber, cvv })
+logger.info('User login', { email, password })
+logger.info('Payment', { cardNumber, cvv })
 
 // ✅ CORRECT: Redact sensitive data
-console.log('User login:', { email, userId })
-console.log('Payment:', { last4: card.last4, userId })
+logger.info('User login', { email, userId })
+logger.info('Payment', { last4: card.last4, userId })
 ```
 
 #### Error Messages
@@ -320,7 +320,7 @@ catch (error) {
 
 // ✅ CORRECT: Generic error messages
 catch (error) {
-  console.error('Internal error:', error)
+  logger.error('Internal error', error)
   return NextResponse.json(
     { error: 'An error occurred. Please try again.' },
     { status: 500 }

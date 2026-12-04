@@ -143,7 +143,7 @@ const errorHandler = (error: unknown): Response => {
   if (error instanceof z.ZodError) {
     return NextResponse.json({ success: false, error: "Validation failed", details: error.issues }, { status: 400 });
   }
-  console.error("Unexpected error:", error);
+  logger.error("unexpected error", error instanceof Error ? error : new Error(String(error)));
   return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
 };
 ```
@@ -187,14 +187,19 @@ Move slow or non-critical work (indexing, email, webhooks) off the request path 
 
 ## Logging & Monitoring
 
-Log structured JSON, not free text, and attach a request id so a single request's log lines can be correlated.
+Log structured JSON, not free text, and attach a request id so a single request's log lines can be correlated. Use the project's logger when it has one; this is the minimal shape, writing straight to stdout.
 
 ```typescript
+type LogContext = Readonly<Record<string, unknown>>;
+
+const write = (level: "info" | "error", message: string, fields: LogContext): void => {
+  process.stdout.write(`${JSON.stringify({ timestamp: new Date().toISOString(), level, message, ...fields })}\n`);
+};
+
 const logger = {
-  info: (message: string, context?: Readonly<Record<string, unknown>>) =>
-    console.log(JSON.stringify({ timestamp: new Date().toISOString(), level: "info", message, ...context })),
-  error: (message: string, error: Error, context?: Readonly<Record<string, unknown>>) =>
-    console.log(JSON.stringify({ timestamp: new Date().toISOString(), level: "error", message, error: error.message, ...context })),
+  info: (message: string, context?: LogContext) => write("info", message, { ...context }),
+  error: (message: string, error: Error, context?: LogContext) =>
+    write("error", message, { error: error.message, stack: error.stack, ...context }),
 };
 ```
 
