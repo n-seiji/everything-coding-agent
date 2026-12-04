@@ -11,8 +11,7 @@ const {
   commandExists,
   getClaudeDir,
   getConfigDirLabel,
-  readFile,
-  writeFile
+  readFile
 } = require('./utils');
 
 // Package manager definitions
@@ -82,14 +81,6 @@ function loadConfig() {
     }
   }
   return null;
-}
-
-/**
- * Save package manager configuration
- */
-function saveConfig(config) {
-  const configPath = getConfigPath();
-  writeFile(configPath, JSON.stringify(config, null, 2));
 }
 
 /**
@@ -242,42 +233,6 @@ function getPackageManager(options = {}) {
 }
 
 /**
- * Set user's preferred package manager (global)
- */
-function setPreferredPackageManager(pmName) {
-  if (!PACKAGE_MANAGERS[pmName]) {
-    throw new Error(`Unknown package manager: ${pmName}`);
-  }
-
-  const config = loadConfig() || {};
-  config.packageManager = pmName;
-  config.setAt = new Date().toISOString();
-  saveConfig(config);
-
-  return config;
-}
-
-/**
- * Set project's preferred package manager
- */
-function setProjectPackageManager(pmName, projectDir = process.cwd()) {
-  if (!PACKAGE_MANAGERS[pmName]) {
-    throw new Error(`Unknown package manager: ${pmName}`);
-  }
-
-  const configDir = path.join(projectDir, '.claude');
-  const configPath = path.join(configDir, 'package-manager.json');
-
-  const config = {
-    packageManager: pmName,
-    setAt: new Date().toISOString()
-  };
-
-  writeFile(configPath, JSON.stringify(config, null, 2));
-  return config;
-}
-
-/**
  * Get the command to run a script
  * @param {string} script - Script name (e.g., "dev", "build", "test")
  * @param {object} options - { projectDir }
@@ -385,8 +340,6 @@ module.exports = {
   PACKAGE_MANAGERS,
   DETECTION_PRIORITY,
   getPackageManager,
-  setPreferredPackageManager,
-  setProjectPackageManager,
   getAvailablePackageManagers,
   detectFromLockFile,
   detectFromPackageJson,
