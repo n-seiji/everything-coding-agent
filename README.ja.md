@@ -4,7 +4,7 @@
 
 この文書は README.md の日本語版。内容が食い違う場合は英語版を正とする。
 
-Claude Code と Codex 向けの plugin。日々のコーディング作業のための agent、skill、slash command、hook をまとめて提供する: 計画立案、TDD、コード・PR レビュー、ビルドエラー修正、セキュリティレビュー、UI 検証など。
+Claude Code と Codex 向けの plugin。日々のコーディング作業のための agent、skill、slash command、hook をまとめて提供する: 計画立案、TDD、コード・PR レビュー、ビルドエラー修正、UI 検証など。
 
 ## Claude Code へのインストール
 
