@@ -86,7 +86,6 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 - `strategic-compact` — suggests manual context compaction at logical intervals to preserve context through task phases.
 - `iterative-retrieval` — a pattern for progressively refining context retrieval to solve the subagent context problem.
 - Example template: `docs/examples/project-guidelines-skill.md` (not installed as a skill).
-- `security-review` — a security checklist and patterns for authentication, authorization, secret handling, file uploads, and payment flows.
 - `github-issue-ops` — issue bookkeeping: ask before setting fields, self-assign on start, keep status in sync, and link a PR into the issue's Development panel.
 - `skill-review` — review a skill you just wrote against OpenAI's skill-authoring guidance before committing it.
 
