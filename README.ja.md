@@ -95,7 +95,7 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 - `ui-verify` — Claude in Chrome を介して実ブラウザで UI の変更を検証する。
 
 **個人の好み**
-- `seiji-communication-prefs`、`seiji-judgment-prefs`、`seiji-tech-prefs`、`seiji-workflow-prefs` — メンテナーの作業上の好み（コミュニケーションスタイル、意思決定、コーディング／技術的な好み、ワークフローの習慣）。自分自身の好み skill を作るテンプレートとして有用。
+- `seiji-workflow-prefs` — メンテナーの開発の進め方（計画を先に示す、実装を任せる、worktree、draft PR、レビューコメント）。自分用の skill を作るテンプレートとして有用。
 
 ## Hooks
 

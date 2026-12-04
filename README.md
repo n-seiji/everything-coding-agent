@@ -93,7 +93,7 @@ These hold worked examples only. Coding conventions (naming, typing, immutabilit
 - `ui-verify` — verify UI changes work correctly in a real browser via Claude in Chrome.
 
 **Personal preferences**
-- `seiji-communication-prefs`, `seiji-judgment-prefs`, `seiji-tech-prefs`, `seiji-workflow-prefs` — the maintainer's working preferences (communication style, decision-making, coding/technical preferences, and workflow habits). Useful as a template for your own preference skills.
+- `seiji-workflow-prefs` — the maintainer's development process (plan first, delegate implementation, worktrees, draft PRs, review comments). Useful as a template for your own preference skill.
 
 ## Hooks
 
