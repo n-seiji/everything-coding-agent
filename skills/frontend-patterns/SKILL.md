@@ -1,11 +1,11 @@
 ---
 name: frontend-patterns
-description: Use when a React component needs a worked example of composition, compound components, a small custom hook, a reducer, memoization or code splitting, form validation, or keyboard and focus handling.
+description: Use when a React component needs a worked example of composition, compound components, a small custom hook, a reducer, memoization or code splitting, form validation, an error boundary with retry, or keyboard and focus handling.
 ---
 
 # React patterns
 
-Worked examples for component structure. Conventions (typing, naming, where each kind of state lives, error boundaries, test layout) are out of scope: follow the project's rules, and match the surrounding code where it already does something differently. Reach for a pattern here when the component's real complexity calls for it, not before.
+Worked examples for component structure. Conventions (typing, naming, where each kind of state lives, error boundaries, test layout) are out of scope: follow the project's rules. Reach for a pattern here when the component's real complexity calls for it, not before.
 
 ## Composition
 
@@ -30,31 +30,40 @@ export const CardHeader = ({ children }: Readonly<{ children: React.ReactNode }>
 
 ## Compound components
 
-Related parts share state through a context private to the family, so the caller arranges the parts freely without threading props. The value is memoized so consumers re-render only when it changes.
+Related parts share state through a context private to the family, so the caller arranges the parts freely without threading props. This suits local UI state confined to a small subtree, such as which panel is open; state that belongs in the URL or comes from the server stays out of it.
 
 ```tsx
-type TabsContextValue = Readonly<{ activeTab: string; setActiveTab: (tab: string) => void }>;
+type AccordionContextValue = Readonly<{ openId: string | undefined; toggle: (id: string) => void }>;
 
-const TabsContext = createContext<TabsContextValue | undefined>(undefined);
+const AccordionContext = createContext<AccordionContextValue | undefined>(undefined);
 
-const useTabs = (): TabsContextValue => {
-  const context = useContext(TabsContext);
-  if (!context) throw new Error("Tab must be rendered inside Tabs");
+const useAccordion = (): AccordionContextValue => {
+  const context = useContext(AccordionContext);
+  if (!context) throw new Error("AccordionItem must be rendered inside Accordion");
   return context;
 };
 
-export const Tabs = ({ children, defaultTab }: Readonly<{ children: React.ReactNode; defaultTab: string }>) => {
-  const [activeTab, setActiveTab] = useState(defaultTab);
-  const value = useMemo(() => ({ activeTab, setActiveTab }), [activeTab]);
-  return <TabsContext.Provider value={value}>{children}</TabsContext.Provider>;
+export const Accordion = ({ children }: Readonly<{ children: React.ReactNode }>) => {
+  const [openId, setOpenId] = useState<string | undefined>(undefined);
+  const toggle = useCallback((id: string) => setOpenId((current) => (current === id ? undefined : id)), []);
+  const value = useMemo(() => ({ openId, toggle }), [openId, toggle]);
+  return <AccordionContext.Provider value={value}>{children}</AccordionContext.Provider>;
 };
 
-export const Tab = ({ id, children }: Readonly<{ id: string; children: React.ReactNode }>) => {
-  const { activeTab, setActiveTab } = useTabs();
+type AccordionItemProps = Readonly<{ id: string; title: string; children: React.ReactNode }>;
+
+export const AccordionItem = ({ id, title, children }: AccordionItemProps) => {
+  const { openId, toggle } = useAccordion();
+  const isOpen = openId === id;
   return (
-    <button role="tab" aria-selected={activeTab === id} onClick={() => setActiveTab(id)}>
-      {children}
-    </button>
+    <section>
+      <button aria-expanded={isOpen} aria-controls={`${id}-panel`} onClick={() => toggle(id)}>
+        {title}
+      </button>
+      <div id={`${id}-panel`} hidden={!isOpen}>
+        {children}
+      </div>
+    </section>
   );
 };
 ```
@@ -123,7 +132,8 @@ export const ItemCard = React.memo(({ item }: Readonly<{ item: Item }>) => (
 ));
 
 // A heavy component most visits never need
-const HeavyChart = lazy(() => import("./HeavyChart"));
+// lazy() wants a default export; map a named one onto it
+const HeavyChart = lazy(() => import("./HeavyChart").then((module) => ({ default: module.HeavyChart })));
 
 export const Dashboard = () => (
   <Suspense fallback={<Spinner />}>
@@ -146,6 +156,30 @@ const validate = (values: FormValues): FormErrors => ({
   ...(values.name.trim() ? {} : { name: "Name is required" }),
   ...(values.endDate ? {} : { endDate: "End date is required" }),
 });
+```
+
+## Error boundary with retry
+
+Pair the boundary with the data-fetching library's reset so "retry" refetches the failed queries instead of re-rendering the same error. The example uses `react-error-boundary` and TanStack Query.
+
+```tsx
+export const SectionErrorBoundary = ({ children }: Readonly<{ children: React.ReactNode }>) => (
+  <QueryErrorResetBoundary>
+    {({ reset }) => (
+      <ErrorBoundary
+        onReset={reset}
+        fallbackRender={({ resetErrorBoundary }) => (
+          <div role="alert">
+            <p>Something went wrong.</p>
+            <button onClick={resetErrorBoundary}>Retry</button>
+          </div>
+        )}
+      >
+        {children}
+      </ErrorBoundary>
+    )}
+  </QueryErrorResetBoundary>
+);
 ```
 
 ## Keyboard and focus

@@ -1,11 +1,11 @@
 ---
 name: golang-testing
-description: Use when a Go test needs a worked example of table-driven error cases, parallel subtests, test helpers, golden files, fakes, HTTP handler tests, benchmarks, or fuzzing.
+description: Use when a Go test needs a worked example of table-driven error cases, parallel subtests, test helpers, golden files, fakes, HTTP handler tests, benchmarks, fuzzing, or fake-clock tests with synctest.
 ---
 
 # Go testing patterns
 
-Worked examples for test shapes that are easy to get subtly wrong. Policy (test first, table-driven by default, what a failure message must contain, how to run the suite) is out of scope: follow the project's rules. Failure messages below print the input, then `got`, then `want`.
+Worked examples for test shapes that are easy to get subtly wrong. Policy (test first, table-driven by default, what a failure message must contain, how to run the suite) is out of scope: follow the project's rules.
 
 ## Table-driven test with error cases
 
@@ -28,6 +28,9 @@ func TestParseConfig(t *testing.T) {
             got, err := ParseConfig(tt.input)
             if (err != nil) != tt.wantErr {
                 t.Fatalf("ParseConfig(%q) error = %v; wantErr %t", tt.input, err, tt.wantErr)
+            }
+            if tt.wantErr {
+                return
             }
             if !reflect.DeepEqual(got, tt.want) {
                 t.Errorf("ParseConfig(%q) = %+v; want %+v", tt.input, got, tt.want)
@@ -73,6 +76,7 @@ func setupTestDB(t *testing.T) *sql.DB {
     if err != nil {
         t.Fatalf("open database: %v", err)
     }
+    db.SetMaxOpenConns(1) // each pooled connection would get its own empty in-memory database
     t.Cleanup(func() {
         if err := db.Close(); err != nil {
             t.Errorf("close database: %v", err)
@@ -93,8 +97,6 @@ func writeFixture(t *testing.T, name, content string) string {
     return path
 }
 ```
-
-A generic `assertEqual(t, got, want)` loses the input from the failure message; prefer inline comparisons unless the helper takes enough arguments to print a useful one.
 
 ## Golden files
 
@@ -136,7 +138,7 @@ func TestRender(t *testing.T) {
 
 ## Fakes
 
-Fake the interface the code under test already declares for its own needs. Do not add an interface to the implementing package only so a test can replace it; if no consumer-side interface exists, test against the real type or a real lightweight backend (in-memory database, `httptest.Server`).
+Fake the interface the code under test already declares for its own needs. Where there is none, use the real type or a lightweight real backend (in-memory database, `httptest.Server`).
 
 ```go
 // service package: the interface the service already depends on.
@@ -207,8 +209,6 @@ func TestUserHandler(t *testing.T) {
 }
 ```
 
-Comparing JSON as a string is brittle once field order or whitespace can change; decode both sides and compare the values.
-
 ## Benchmarks
 
 `b.Loop()` (Go 1.24+) excludes setup before the loop from the timing and keeps the compiler from optimizing the call away. On older toolchains, use `for i := 0; i < b.N; i++` with `b.ResetTimer()` after setup.
@@ -237,8 +237,8 @@ A fuzz target checks a property that holds for every input, not a specific outpu
 ```go
 func FuzzParseJSON(f *testing.F) {
     f.Add(`{"name": "test"}`)
-    f.Add(`[]`)
-    f.Add(`""`)
+    f.Add(`{"nested": {"count": 1}, "list": [1, 2]}`)
+    f.Add(`{}`)
 
     f.Fuzz(func(t *testing.T, input string) {
         var v map[string]any
@@ -252,6 +252,31 @@ func FuzzParseJSON(f *testing.F) {
 }
 ```
 
-## Coverage
+## Time without sleeping
 
-Coverage shows where behavior may be untested, usually error paths and edge cases. Write a behavior-named test for a gap that matters; do not add tests to move the number. Exclude generated code from the profile rather than testing it.
+`testing/synctest` (Go 1.25+) runs the test in a bubble with a fake clock: timers fire as soon as every goroutine in the bubble is blocked, so a test of a timeout is instant and deterministic instead of sleeping and hoping.
+
+```go
+func TestFetch_TimesOut(t *testing.T) {
+    synctest.Test(t, func(t *testing.T) {
+        ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+        defer cancel()
+
+        done := make(chan error, 1)
+        go func() { done <- waitForReady(ctx) }() // blocks until ready or ctx is done
+
+        synctest.Wait() // every goroutine in the bubble is now blocked
+        select {
+        case err := <-done:
+            t.Fatalf("waitForReady returned early: %v", err)
+        default:
+        }
+
+        time.Sleep(5 * time.Second) // advances the fake clock; no real waiting
+        synctest.Wait()
+        if err := <-done; !errors.Is(err, context.DeadlineExceeded) {
+            t.Errorf("waitForReady error = %v; want %v", err, context.DeadlineExceeded)
+        }
+    })
+}
+```

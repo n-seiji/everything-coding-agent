@@ -1,11 +1,11 @@
 ---
 name: golang-patterns
-description: Use when a Go change needs a worked example of inspectable error types, cancellation and timeouts, errgroup, goroutine-leak fixes, graceful shutdown, or package layout.
+description: Use when a Go change needs a worked example of inspectable error types, functional options, cancellation and timeouts, errgroup, goroutine-leak fixes, graceful shutdown, or package layout.
 ---
 
 # Go patterns
 
-Worked examples for situations where a principle is not enough to write the code. Conventions (naming, error wrapping, where `context.Context` goes, interface placement, receiver types) are out of scope: follow the project's rules and [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments). Where the surrounding code already does something differently, match it.
+Worked examples for situations where a principle is not enough to write the code. Conventions (naming, error wrapping, where `context.Context` goes, interface placement, receiver types) are out of scope: follow the project's rules and [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments).
 
 ## Errors a caller can inspect
 
@@ -56,6 +56,48 @@ func (c *Counter) Inc(key string) {
 }
 ```
 
+Methods take a pointer receiver because the struct holds a mutex; pass a `*Counter`, never a copy.
+
+## Functional options
+
+For a constructor with several optional settings: defaults live in one place, and adding an option later does not break callers.
+
+```go
+const defaultTimeout = 30 * time.Second
+
+type Server struct {
+    addr    string
+    timeout time.Duration
+    logger  *slog.Logger
+}
+
+// Option configures a Server.
+type Option func(*Server)
+
+// WithTimeout overrides the default request timeout.
+func WithTimeout(d time.Duration) Option {
+    return func(s *Server) { s.timeout = d }
+}
+
+// WithLogger overrides the default logger.
+func WithLogger(l *slog.Logger) Option {
+    return func(s *Server) { s.logger = l }
+}
+
+// NewServer returns a Server listening on addr.
+func NewServer(addr string, opts ...Option) *Server {
+    s := &Server{addr: addr, timeout: defaultTimeout, logger: slog.Default()}
+    for _, opt := range opts {
+        opt(s)
+    }
+    return s
+}
+
+// NewServer(":8080", WithTimeout(time.Minute))
+```
+
+With one or two settings, plain parameters or a config struct are simpler.
+
 ## Optional behavior
 
 Probe for an extra capability with a type assertion instead of widening the interface every caller must satisfy.
@@ -81,8 +123,10 @@ func writeAndFlush(w io.Writer, data []byte) error {
 ### A deadline per outbound call
 
 ```go
+const fetchTimeout = 5 * time.Second
+
 func fetch(ctx context.Context, url string) ([]byte, error) {
-    ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+    ctx, cancel := context.WithTimeout(ctx, fetchTimeout)
     defer cancel()
 
     req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
@@ -108,9 +152,11 @@ func fetch(ctx context.Context, url string) ([]byte, error) {
 The first error cancels `ctx` for the rest, and `Wait` returns it. Each goroutine writes only its own index, so the slice needs no lock. `SetLimit` bounds concurrency.
 
 ```go
+const maxConcurrentFetches = 8
+
 func fetchAll(ctx context.Context, urls []string) ([][]byte, error) {
     g, ctx := errgroup.WithContext(ctx)
-    g.SetLimit(8)
+    g.SetLimit(maxConcurrentFetches)
     results := make([][]byte, len(urls))
 
     for i, url := range urls {
@@ -134,7 +180,7 @@ Before Go 1.22 the loop variables are shared across iterations; add `i, url := i
 
 ### A goroutine that cannot leak
 
-A send on an unbuffered channel blocks forever once the receiver has given up. Give the goroutine a way out on every path.
+A send on an unbuffered channel blocks forever once the receiver has given up. A buffer of one lets the single send complete whether or not anyone receives.
 
 ```go
 type result struct {
@@ -152,15 +198,12 @@ func leaky(ctx context.Context, url string) <-chan result {
     return ch
 }
 
-// Exits when the value is taken or ctx is done, whichever comes first.
+// Exits as soon as fetch returns: the buffered send never blocks.
 func safe(ctx context.Context, url string) <-chan result {
     ch := make(chan result, 1)
     go func() {
         body, err := fetch(ctx, url)
-        select {
-        case ch <- result{body, err}:
-        case <-ctx.Done():
-        }
+        ch <- result{body, err}
     }()
     return ch
 }
@@ -171,8 +214,10 @@ func safe(ctx context.Context, url string) <-chan result {
 Stop accepting on a signal, give in-flight requests a bounded time to finish, and return the error instead of exiting from inside the helper so `main` decides the exit code.
 
 ```go
+const shutdownTimeout = 30 * time.Second
+
 func run(ctx context.Context, srv *http.Server) error {
-    ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
+    sigCtx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
     defer stop()
 
     serveErr := make(chan error, 1)
@@ -181,10 +226,11 @@ func run(ctx context.Context, srv *http.Server) error {
     select {
     case err := <-serveErr:
         return fmt.Errorf("serve: %w", err)
-    case <-ctx.Done():
+    case <-sigCtx.Done():
+        stop() // a second signal now kills the process instead of being swallowed
     }
 
-    shutdownCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+    shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(sigCtx), shutdownTimeout)
     defer cancel()
     if err := srv.Shutdown(shutdownCtx); err != nil {
         return fmt.Errorf("shutdown: %w", err)
@@ -193,22 +239,20 @@ func run(ctx context.Context, srv *http.Server) error {
 }
 ```
 
-The shutdown context starts from `context.Background()` on purpose: the parent is already cancelled at that point.
+`sigCtx` is already cancelled when shutdown starts, so the shutdown deadline hangs off `context.WithoutCancel(sigCtx)`: it keeps the parent's values and drops its cancellation.
 
 ## Package layout
 
-A common starting shape for a service. `internal/` is enforced by the compiler; add `pkg/` only when another module really imports from it.
+A common starting shape for a service, with packages named for the domain rather than the layer. `internal/` is enforced by the compiler; add `pkg/` only when another module really imports from it.
 
 ```text
 myproject/
 ├── cmd/myapp/main.go     # wiring only: read config, build dependencies, call run
 ├── internal/
-│   ├── handler/          # transport (HTTP, gRPC)
-│   ├── service/          # business logic
-│   ├── repository/       # data access
-│   └── config/
+│   ├── user/             # handler.go, service.go, store.go for one domain
+│   ├── order/
+│   └── platform/         # shared infrastructure: config, database, logging
 ├── api/v1/               # proto / OpenAPI definitions
-├── testdata/
 └── go.mod
 ```
 
@@ -220,7 +264,7 @@ var db *sql.DB
 
 func init() { db, _ = sql.Open("postgres", os.Getenv("DATABASE_URL")) }
 
-// The dependency is visible and the error is handled where it happens.
+// The dependency is visible and the error has somewhere to go.
 func main() {
     db, err := sql.Open("postgres", os.Getenv("DATABASE_URL"))
     if err != nil {

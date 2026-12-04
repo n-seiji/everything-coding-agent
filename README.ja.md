@@ -68,7 +68,7 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 |-------|-------------|
 | `architect` | 設計判断にトレードオフの分析が要るときに使う。新機能の構造、大きなリファクタリング、スケーラビリティの検討など。読み取り専用。 |
 | `build-error-resolver` | TypeScript/JavaScript のビルドや型チェックが失敗したときに使う。最小限の diff でエラーを直し、アーキテクチャは変えない。 |
-| `code-reviewer` | diff や直近に変更したコードのレビュー（品質、セキュリティ、保守性）を頼まれたときに使う。 |
+| `code-reviewer` | diff や直近に変更したコードのレビュー（品質、セキュリティ、保守性）を頼まれたときに使う。Go の変更には go-reviewer を使う。 |
 | `database-reviewer` | PostgreSQL の SQL、マイグレーション、スキーマ設計、遅いクエリのレビューが要るときに使う。Supabase のプラクティスを含む。 |
 | `design-mockup-author` | ui-directions skill からのみ使う。与えられたデザイントークンとコンポーネント仕様から、Claude Design canvas 用の `.dc.html` artboard 一式を生成する必要があるときに使う。 |
 | `doc-updater` | README、ガイド、アーキテクチャ文書がコードから乖離したときに使う。package のスクリプト、env の例、ソースコードからドキュメントを再生成・更新する。 |
@@ -78,7 +78,7 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 | `planner` | 複数ステップにわたる機能やリファクタリングの実装計画を頼まれたときに使う。計画を作るだけで、コードは編集しない。 |
 | `refactor-cleaner` | JS/TS プロジェクトのデッドコードや重複の検出と削除を頼まれたときに使う。knip、depcheck、ts-prune を実行し、未使用と確認できたものを削除する。 |
 | `security-reviewer` | ユーザー入力、認証、API エンドポイント、シークレットを扱うコードのセキュリティレビューを頼まれたときに使う。 |
-| `tdd-guide` | 新しい振る舞いの実装やバグ修正で使う。TODO リストと小さな red-green-refactor サイクルで変更を進め、テストは振る舞いの記述として書く。見慣れないコードを変更する前の特性化テストにも使う。 |
+| `tdd-guide` | TODO リストと red-green-refactor のサイクルでテスト先行に変更を進めるよう頼まれたとき、または見慣れないコードを変える前に特性化テストを足すときに使う。 |
 | `ui-verifier` | UI の変更をユーザーの実際の Chrome（Claude in Chrome）で確かめる必要があるとき、または PR にスクリーンショットや計測値などの検証エビデンスが要るときに使う。 |
 
 ## Skills
@@ -97,10 +97,10 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 
 ここにあるのは実例だけ。コーディング規約（命名、型、不変、エラーハンドリング、テストの方針）は自分の rules に置く。[Not distributed](#not-distributed) を参照。
 
-- `frontend-patterns` — React の実例集: コンポジション、compound components、小さな hook、reducer、メモ化とコード分割、フォームの検証、キーボードとフォーカスの扱い。
+- `frontend-patterns` — React の実例集: コンポジション、compound components、小さな hook、reducer、メモ化とコード分割、フォームの検証、リトライ付きの error boundary、キーボードとフォーカスの扱い。
 - `backend-patterns` — ルーティング、リポジトリ、キャッシュ、認証ミドルウェア、バックグラウンドジョブに関する Node.js/Express/Next.js API のパターン。
-- `golang-patterns` — Go の実例集: 呼び出し側が判別できるエラー型、キャンセルとタイムアウト、errgroup、goroutine リークの直し方、graceful shutdown、パッケージ構成。
-- `golang-testing` — Go のテストの実例集: エラーケースを含むテーブル駆動テスト、並列サブテスト、ヘルパー、golden file、fake、HTTP ハンドラのテスト、ベンチマーク、fuzzing。
+- `golang-patterns` — Go の実例集: 呼び出し側が判別できるエラー型、functional options、キャンセルとタイムアウト、errgroup、goroutine リークの直し方、graceful shutdown、パッケージ構成。
+- `golang-testing` — Go のテストの実例集: エラーケースを含むテーブル駆動テスト、並列サブテスト、ヘルパー、golden file、fake、HTTP ハンドラのテスト、ベンチマーク、fuzzing、synctest による fake clock のテスト。
 
 **データ**
 - `postgres-patterns` — クエリ最適化、スキーマ設計、インデックス、セキュリティに関する PostgreSQL のパターン。
@@ -132,7 +132,7 @@ Hook は `hooks/hooks.json` で定義されており、実装は `scripts/hooks/
 | `Stop` | 各レスポンスの後、変更されたファイルに `console.log` がないか確認する。 |
 | `SessionEnd` | セッションの状態を永続化し、抽出可能なパターンがないかセッションを評価する。 |
 
-2 つの hook はツール呼び出し自体をブロックする: tmux の外での開発サーバー起動チェックと、新規 markdown ファイルチェック（README/CLAUDE/AGENTS/CONTRIBUTING ファイル、`skills/`、`agents/`、`commands/`、`docs/`、`.claude/`、`.claude-plugin/` 配下の `.md`、`/tmp` または `/private/tmp` 配下のファイルを例外とする）である。邪魔になる場合は、`hooks/hooks.json` からそのエントリを削除するか、自分の設定で上書きすること。
+1 つの hook はツール呼び出し自体をブロックする: 新規 markdown ファイルチェック（README/CLAUDE/AGENTS/CONTRIBUTING ファイル、`skills/`、`agents/`、`commands/`、`docs/`、`.claude/`、`.claude-plugin/` 配下の `.md`、`/tmp` または `/private/tmp` 配下のファイルを例外とする）。邪魔になる場合は、`hooks/hooks.json` からそのエントリを削除するか、自分の設定で上書きすること。
 
 ## Prerequisites
 

@@ -66,7 +66,7 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 |-------|-------------|
 | `architect` | Use when a design decision needs trade-off analysis, such as the structure of a new feature, a large refactor, or a scalability question. Read-only. |
 | `build-error-resolver` | Use when a TypeScript/JavaScript build or type check fails. Fixes the errors with minimal diffs and makes no architectural changes. |
-| `code-reviewer` | Use when asked to review a diff or recently changed code for quality, security, and maintainability. |
+| `code-reviewer` | Use when asked to review a diff or recently changed code for quality, security, and maintainability. For Go changes, use go-reviewer. |
 | `database-reviewer` | Use when PostgreSQL SQL, a migration, a schema design, or a slow query needs review. Includes Supabase practices. |
 | `design-mockup-author` | Use only from the ui-directions skill, when a set of `.dc.html` artboards for a Claude Design canvas must be produced from given design tokens and component specs. |
 | `doc-updater` | Use when README, guides, or architecture docs drift from the code; regenerates and updates documentation from package scripts, env examples, and source. |
@@ -76,7 +76,7 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 | `planner` | Use when asked for an implementation plan for a multi-step feature or refactor. Produces the plan and does not edit code. |
 | `refactor-cleaner` | Use when asked to find and remove dead code or duplicates in a JS/TS project. Runs knip, depcheck, and ts-prune and removes what they confirm is unused. |
 | `security-reviewer` | Use when asked for a security review of code that handles user input, authentication, API endpoints, or secrets. |
-| `tdd-guide` | Use when implementing a new behavior or fixing a bug. Drives the change through a TODO list and small red-green-refactor cycles, with tests written as behavior statements. Also use to add characterization tests before changing unfamiliar code. |
+| `tdd-guide` | Use when asked to drive a change test-first through a TODO list and red-green-refactor cycles, or to add characterization tests before changing unfamiliar code. |
 | `ui-verifier` | Use when a UI change needs checking in the user's real Chrome (Claude in Chrome), or a PR needs verification evidence such as screenshots and measured values. |
 
 ## Skills
@@ -95,10 +95,10 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 
 These hold worked examples only. Coding conventions (naming, typing, immutability, error handling, test policy) belong in your own rules; see [Not distributed](#not-distributed).
 
-- `frontend-patterns` — worked React examples: composition, compound components, small hooks, reducers, memoization and code splitting, form validation, keyboard and focus handling.
+- `frontend-patterns` — worked React examples: composition, compound components, small hooks, reducers, memoization and code splitting, form validation, an error boundary with retry, keyboard and focus handling.
 - `backend-patterns` — Node.js/Express/Next.js API patterns: routes, repositories, caching, auth middleware, and background jobs.
-- `golang-patterns` — worked Go examples: inspectable error types, cancellation and timeouts, errgroup, goroutine-leak fixes, graceful shutdown, package layout.
-- `golang-testing` — worked Go test examples: table-driven error cases, parallel subtests, helpers, golden files, fakes, HTTP handler tests, benchmarks, fuzzing.
+- `golang-patterns` — worked Go examples: inspectable error types, functional options, cancellation and timeouts, errgroup, goroutine-leak fixes, graceful shutdown, package layout.
+- `golang-testing` — worked Go test examples: table-driven error cases, parallel subtests, helpers, golden files, fakes, HTTP handler tests, benchmarks, fuzzing, fake-clock tests with synctest.
 
 **Data**
 - `postgres-patterns` — PostgreSQL patterns for query optimization, schema design, indexing, and security.

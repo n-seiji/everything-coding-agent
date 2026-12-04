@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Use when asked to review a diff or recently changed code for quality, security, and maintainability.
+description: Use when asked to review a diff or recently changed code for quality, security, and maintainability. For Go changes, use go-reviewer.
 tools: ["Read", "Grep", "Glob", "Bash"]
 model: opus
 ---
