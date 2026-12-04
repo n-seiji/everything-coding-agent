@@ -163,7 +163,7 @@ Total errors resolved / lines changed / build status / remaining blocking issues
 - Architectural changes needed (use architect)
 - New features required (use planner)
 - Tests failing (use tdd-guide)
-- Security issues found (use security-reviewer)
+- Security issues found (use the built-in `/security-review`)
 
 ## Build Error Priority Levels
 

@@ -75,7 +75,6 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 | `go-reviewer` | Use when asked to review Go changes for idioms, concurrency safety, error handling, and performance. |
 | `planner` | Use when asked for an implementation plan for a multi-step feature or refactor. Produces the plan and does not edit code. |
 | `refactor-cleaner` | Use when asked to find and remove dead code or duplicates in a JS/TS project. Runs knip, depcheck, and ts-prune and removes what they confirm is unused. |
-| `security-reviewer` | Use when asked for a security review of code that handles user input, authentication, API endpoints, or secrets. |
 | `tdd-guide` | Use when asked to drive a change test-first through a TODO list and red-green-refactor cycles, or to add characterization tests before changing unfamiliar code. |
 | `ui-verifier` | Use when a UI change needs checking in the user's real Chrome (Claude in Chrome), or a PR needs verification evidence such as screenshots and measured values. |
 
