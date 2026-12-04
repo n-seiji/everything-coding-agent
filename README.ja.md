@@ -77,7 +77,6 @@ Codex はトップレベルの `commands/` ディレクトリを読み込まな�
 - `strategic-compact` — タスクのフェーズを通じてコンテキストを保持するため、論理的な区切りで手動でのコンテキスト圧縮を提案する。
 - `iterative-retrieval` — subagent のコンテキスト問題を解決するために、コンテキスト取得を段階的に洗練させていくパターン。
 - サンプルテンプレート: `docs/examples/project-guidelines-skill.md`（skill としてはインストールされない）。
-- `github-issue-ops` — issue の管理: フィールドを設定する前に確認する、着手時に自分を assign する、status を同期する、PR を issue の Development パネルに紐づける。
 - `skill-review` — 書いたばかりの skill を、commit する前に OpenAI の skill 執筆ガイダンスに照らしてレビューする。
 
 **言語とフレームワーク**
