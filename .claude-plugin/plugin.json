@@ -1,7 +1,7 @@
 {
   "name": "everything-coding-agent",
-  "version": "4.0.0",
-  "description": "Agents, skills, slash commands, and hooks for Claude Code and Codex: planning, TDD, code and PR review, verification, and UI checks.",
+  "version": "5.0.0",
+  "description": "Skills, agents, and hooks for Claude Code: the maintainer's development workflow, UI direction and verification, and worked Go examples.",
   "author": {
     "name": "n-seiji"
   },
@@ -13,12 +13,11 @@
     "agents",
     "skills",
     "hooks",
-    "tdd",
-    "code-review",
     "workflow"
   ],
-  "commands": ["./commands/"],
-  "skills": ["./skills/"],
+  "skills": [
+    "./skills/"
+  ],
   "agents": [
     "./agents/design-mockup-author.md",
     "./agents/ui-verifier.md"

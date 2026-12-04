@@ -2,9 +2,9 @@
 
 English | [日本語](README.ja.md)
 
-A plugin for Claude Code and Codex that ships agents, skills, slash commands, and hooks for day-to-day coding work: planning, TDD, code and PR review, build-error fixes, and UI verification.
+A Claude Code plugin that ships skills, agents, and hooks for day-to-day coding work: the maintainer's development workflow, UI direction and verification, and worked Go examples.
 
-## Install for Claude Code
+## Install
 
 ```
 /plugin marketplace add n-seiji/everything-coding-agent
@@ -13,52 +13,16 @@ A plugin for Claude Code and Codex that ships agents, skills, slash commands, an
 
 To update to the latest version, run `/plugin marketplace update n-seiji` followed by `/plugin update everything-coding-agent@n-seiji` (or reinstall).
 
-## Install for Codex
-
-Codex reads `.agents/plugins/marketplace.json`, which points at the local plugin path `plugins/everything-coding-agent`. That plugin's `.codex-plugin/plugin.json` declares `skills` pointing at its own `skills/` directory, so Codex loads its workflows from there.
-
-```
-codex plugin marketplace add n-seiji/everything-coding-agent
-codex plugin add everything-coding-agent@n-seiji
-```
-
-To use a local checkout, add its absolute path as the marketplace and install from it the same way.
-
-To update: `codex plugin marketplace upgrade n-seiji`, then remove and re-add the plugin (`codex plugin remove everything-coding-agent@n-seiji` followed by `codex plugin add everything-coding-agent@n-seiji`).
-
-Codex does not read the top-level `commands/` directory. The same workflows are available to Codex as `plugins/everything-coding-agent/skills/<name>/SKILL.md`. The 12 command workflows require explicit invocation; PR review skills remain available for implicit invocation.
-
 ## Layout
 
 | Path | Contents |
 |------|----------|
-| `commands/` | Claude Code slash commands |
 | `agents/` | Claude Code subagents |
 | `skills/` | Claude Code skills |
-| `plugins/everything-coding-agent/skills/` | Codex skills mirroring the commands |
 | `hooks/hooks.json` + `scripts/hooks/` | Hooks and their implementations |
 | `.claude-plugin/` | Claude Code plugin manifest and marketplace listing |
-| `.codex-plugin/` and `.agents/plugins/` | Codex plugin and marketplace manifests; the root `.codex-plugin/plugin.json` lets Codex install the repository itself as a plugin without the marketplace file, and the copy under `plugins/everything-coding-agent/` is the one the marketplace uses. |
 
-Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everything-coding-agent/skills/everything-coding-agent/` byte-identical. Bump `version` in all three manifests together (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `plugins/everything-coding-agent/.codex-plugin/plugin.json`).
-
-## Commands
-
-| Command | Description |
-|---------|-------------|
-| `/build-fix` | Incrementally fix build and type errors, verifying the build after each fix. |
-| `/code-review` | Comprehensive security and quality review of uncommitted changes. |
-| `/e2e` | Generate and run end-to-end tests with Playwright. Creates test journeys, runs tests, captures screenshots/videos/traces, and uploads artifacts. |
-| `/go-build` | Fix Go build errors, go vet warnings, and linter issues incrementally. Keeps fixes minimal. |
-| `/go-review` | Comprehensive Go code review for idiomatic patterns, concurrency safety, error handling, and security. |
-| `/go-test` | Drive Go changes with TDD — write one failing table-driven subtest at a time, then the minimal code to pass, using go test -race and -cover for feedback. |
-| `/plan` | Restate requirements, assess risks, and create step-by-step implementation plan. WAIT for user CONFIRM before touching any code. |
-| `/refactor-clean` | Identify and safely remove dead code, verifying tests before and after each deletion. |
-| `/review-pr` | Run a multi-perspective, cross-repository PR review from a GitHub PR/Issue URL and post the findings as review comments. |
-| `/tdd` | Drive a change with test-driven development: TODO list, one failing test at a time, fake it / triangulate / obvious implementation, refactor while green. |
-| `/test-coverage` | Use the coverage report to find risky untested behavior and add behavior-named tests for it — not to chase a percentage. |
-| `/update-docs` | Sync CONTRIB.md and RUNBOOK.md from package.json and .env.example as source of truth. |
-| `/verify` | Run project verification checks (build, types, lint, tests, security, git status) and report readiness. |
+Maintenance rule: bump `version` in `.claude-plugin/plugin.json` whenever the plugin's contents change; installed copies only update when the version moves.
 
 ## Agents
 
@@ -70,23 +34,15 @@ Maintenance rules: keep `skills/everything-coding-agent/` and `plugins/everythin
 ## Skills
 
 **Workflow and meta**
-- `everything-coding-agent` — the PR review workflow shared by Codex and Claude Code (see also the `review-pr` Codex skill and `/review-pr` command).
-- `continuous-learning` — flags long sessions at SessionEnd as worth mining for reusable patterns; saving a learned skill is a manual step.
-- `strategic-compact` — suggests manual context compaction at logical intervals to preserve context through task phases.
-- `iterative-retrieval` — a pattern for progressively refining context retrieval to solve the subagent context problem.
 - Example template: `docs/examples/project-guidelines-skill.md` (not installed as a skill).
 - `skill-review` — review a skill you just wrote against OpenAI's skill-authoring guidance before committing it.
 
-**Language and framework**
+**Language**
 
 These hold worked examples only. Coding conventions (naming, typing, immutability, error handling, test policy) belong in your own rules; see [Not distributed](#not-distributed).
 
-- `frontend-patterns` — worked React examples: composition, compound components, small hooks, reducers, memoization and code splitting, form validation, an error boundary with retry, keyboard and focus handling.
 - `golang-patterns` — worked Go examples: inspectable error types, functional options, cancellation and timeouts, errgroup, goroutine-leak fixes, graceful shutdown, package layout.
 - `golang-testing` — worked Go test examples: table-driven error cases, parallel subtests, helpers, golden files, fakes, HTTP handler tests, benchmarks, fuzzing, fake-clock tests with synctest.
-
-**Data**
-- `postgres-patterns` — PostgreSQL patterns for query optimization, schema design, indexing, and security.
 
 **UI**
 - `ui-directions` — lay out several UI direction options side by side for the user to choose from.
@@ -122,13 +78,13 @@ One hook blocks tool calls outright: the new-markdown-file check (which exempts 
 - Node.js
 - [`gh`](https://cli.github.com/) (GitHub CLI)
 - [`rg`](https://github.com/BurntSushi/ripgrep) (ripgrep)
-- Optional: [`ghq`](https://github.com/x-motemen/ghq) (used by `/review-pr` to locate local clones), the Claude in Chrome extension (used by `ui-verifier`), and Playwright (used by the e2e workflows)
+- Optional: the Claude in Chrome extension (used by `ui-verifier`)
 
 ## Not distributed
 
 `rules/`, `settings.json`, and `plugins/config.json` are not plugin components per the [Claude Code plugin reference](https://code.claude.com/docs/en/plugins-reference), so manage them in your own dotfiles.
 
-The split this plugin assumes: short conventions that must always apply go in `rules/` (language-specific ones scoped with `paths`, so they load whenever a matching file is touched). This plugin carries what rules cannot: worked examples, pattern collections, agents, commands, and hooks. A skill here does not restate a convention; a skill's `paths` only hides it from the listing until a matching file is touched and does not load its body.
+The split this plugin assumes: short conventions that must always apply go in `rules/` (language-specific ones scoped with `paths`, so they load whenever a matching file is touched). This plugin carries what rules cannot: worked examples, workflows, agents, and hooks. A skill here does not restate a convention; a skill's `paths` only hides it from the listing until a matching file is touched and does not load its body.
 
 ## Manifest gotchas
 

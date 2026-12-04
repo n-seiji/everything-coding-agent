@@ -13,7 +13,7 @@
         "source": "github",
         "repo": "n-seiji/everything-coding-agent"
       },
-      "description": "Agents, skills, slash commands, and hooks for Claude Code and Codex: planning, TDD, code and PR review, verification, and UI checks.",
+      "description": "Skills, agents, and hooks for Claude Code: the maintainer's development workflow, UI direction and verification, and worked Go examples.",
       "author": {
         "name": "n-seiji"
       },
@@ -24,20 +24,14 @@
         "agents",
         "skills",
         "hooks",
-        "commands",
-        "tdd",
-        "code-review",
-        "best-practices"
+        "workflow"
       ],
       "category": "workflow",
       "tags": [
         "agents",
         "skills",
         "hooks",
-        "commands",
-        "tdd",
-        "code-review",
-        "best-practices"
+        "workflow"
       ]
     }
   ]
