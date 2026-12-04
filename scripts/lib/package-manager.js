@@ -10,7 +10,6 @@ const path = require('path');
 const {
   commandExists,
   getClaudeDir,
-  getAgentRuntime,
   getConfigDirLabel,
   readFile,
   writeFile
@@ -66,12 +65,6 @@ const DETECTION_PRIORITY = ['pnpm', 'bun', 'yarn', 'npm'];
 // Config file path
 function getConfigPath() {
   return path.join(getClaudeDir(), 'package-manager.json');
-}
-
-function getProjectConfigDirNames() {
-  return getAgentRuntime() === 'codex'
-    ? ['.codex', '.claude']
-    : ['.claude', '.codex'];
 }
 
 /**
@@ -157,11 +150,11 @@ function getAvailablePackageManagers() {
  * Get the package manager to use for current project
  *
  * Detection priority:
- * 1. Environment variable CODEX_PACKAGE_MANAGER or CLAUDE_PACKAGE_MANAGER
- * 2. Project-specific config (in .codex/package-manager.json or .claude/package-manager.json)
+ * 1. Environment variable CLAUDE_PACKAGE_MANAGER
+ * 2. Project-specific config (in .claude/package-manager.json)
  * 3. package.json packageManager field
  * 4. Lock file detection
- * 5. Global user preference (in the active runtime config directory)
+ * 5. Global user preference (in ~/.claude)
  * 6. First available package manager (by priority)
  *
  * @param {object} options - { projectDir, fallbackOrder }
@@ -171,7 +164,7 @@ function getPackageManager(options = {}) {
   const { projectDir = process.cwd(), fallbackOrder = DETECTION_PRIORITY } = options;
 
   // 1. Check environment variable
-  const envPm = process.env.CODEX_PACKAGE_MANAGER || process.env.CLAUDE_PACKAGE_MANAGER;
+  const envPm = process.env.CLAUDE_PACKAGE_MANAGER;
   if (envPm && PACKAGE_MANAGERS[envPm]) {
     return {
       name: envPm,
@@ -181,22 +174,20 @@ function getPackageManager(options = {}) {
   }
 
   // 2. Check project-specific config
-  for (const configDirName of getProjectConfigDirNames()) {
-    const projectConfigPath = path.join(projectDir, configDirName, 'package-manager.json');
-    const projectConfig = readFile(projectConfigPath);
-    if (projectConfig) {
-      try {
-        const config = JSON.parse(projectConfig);
-        if (config.packageManager && PACKAGE_MANAGERS[config.packageManager]) {
-          return {
-            name: config.packageManager,
-            config: PACKAGE_MANAGERS[config.packageManager],
-            source: `${configDirName}-config`
-          };
-        }
-      } catch {
-        // Invalid config
+  const projectConfigPath = path.join(projectDir, '.claude', 'package-manager.json');
+  const projectConfig = readFile(projectConfigPath);
+  if (projectConfig) {
+    try {
+      const config = JSON.parse(projectConfig);
+      if (config.packageManager && PACKAGE_MANAGERS[config.packageManager]) {
+        return {
+          name: config.packageManager,
+          config: PACKAGE_MANAGERS[config.packageManager],
+          source: '.claude-config'
+        };
       }
+    } catch {
+      // Invalid config
     }
   }
 
@@ -274,7 +265,7 @@ function setProjectPackageManager(pmName, projectDir = process.cwd()) {
     throw new Error(`Unknown package manager: ${pmName}`);
   }
 
-  const configDir = path.join(projectDir, getProjectConfigDirNames()[0]);
+  const configDir = path.join(projectDir, '.claude');
   const configPath = path.join(configDir, 'package-manager.json');
 
   const config = {
@@ -320,7 +311,7 @@ function getExecCommand(binary, args = '', options = {}) {
 
 /**
  * Interactive prompt for package manager selection
- * Returns a message for the active runtime to show to the user
+ * Returns a message to show to the user
  */
 function getSelectionPrompt() {
   const available = getAvailablePackageManagers();
@@ -335,7 +326,7 @@ function getSelectionPrompt() {
   }
 
   message += '\nTo set your preferred package manager:\n';
-  message += '  - Global: Set CODEX_PACKAGE_MANAGER or CLAUDE_PACKAGE_MANAGER\n';
+  message += '  - Global: Set CLAUDE_PACKAGE_MANAGER\n';
   message += `  - Or add to ${configDirLabel}/package-manager.json: {"packageManager": "pnpm"}\n`;
   message += '  - Or add to package.json: {"packageManager": "pnpm@8"}\n';
 

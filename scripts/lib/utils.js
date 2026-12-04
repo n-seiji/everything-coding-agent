@@ -1,5 +1,5 @@
 /**
- * Cross-platform utility functions for Claude Code / Codex hooks and scripts
+ * Cross-platform utility functions for Claude Code hooks and scripts
  * Works on Windows, macOS, and Linux
  */
 
@@ -21,39 +21,15 @@ function getHomeDir() {
 }
 
 /**
- * Detect the current agent runtime from available environment variables.
- */
-function getAgentRuntime() {
-  if (
-    process.env.CODEX_THREAD_ID ||
-    process.env.CODEX_CI ||
-    /codex/i.test(process.env.CODEX_INTERNAL_ORIGINATOR_OVERRIDE || '')
-  ) {
-    return 'codex';
-  }
-
-  if (
-    process.env.CLAUDE_SESSION_ID ||
-    process.env.CLAUDE_TRANSCRIPT_PATH ||
-    process.env.CLAUDE_PLUGIN_ROOT
-  ) {
-    return 'claude';
-  }
-
-  return 'claude';
-}
-
-/**
  * Get the active agent config directory.
  */
 function getAgentConfigDir() {
-  const explicitHome = process.env.CODEX_HOME || process.env.CLAUDE_HOME;
+  const explicitHome = process.env.CLAUDE_HOME;
   if (explicitHome) {
     return explicitHome;
   }
 
-  const configDirName = getAgentRuntime() === 'codex' ? '.codex' : '.claude';
-  return path.join(getHomeDir(), configDirName);
+  return path.join(getHomeDir(), '.claude');
 }
 
 /**
@@ -67,7 +43,7 @@ function getClaudeDir() {
  * Get the home config directory label for messages.
  */
 function getConfigDirLabel() {
-  return getAgentRuntime() === 'codex' ? '~/.codex' : '~/.claude';
+  return '~/.claude';
 }
 
 /**
@@ -152,7 +128,7 @@ function getProjectName() {
  * Returns last 8 characters, falls back to project name then 'default'
  */
 function getSessionIdShort(fallback = 'default') {
-  const sessionId = process.env.CLAUDE_SESSION_ID || process.env.CODEX_THREAD_ID;
+  const sessionId = process.env.CLAUDE_SESSION_ID;
   if (sessionId && sessionId.length > 0) {
     const compactId = sessionId.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
     return compactId.slice(-8) || sessionId.slice(-8);
@@ -164,7 +140,7 @@ function getSessionIdShort(fallback = 'default') {
  * Get transcript path from supported runtime environment variables.
  */
 function getTranscriptPath() {
-  return process.env.CLAUDE_TRANSCRIPT_PATH || process.env.CODEX_TRANSCRIPT_PATH || null;
+  return process.env.CLAUDE_TRANSCRIPT_PATH || null;
 }
 
 /**
@@ -437,7 +413,6 @@ module.exports = {
   isLinux,
 
   // Directories
-  getAgentRuntime,
   getAgentConfigDir,
   getHomeDir,
   getClaudeDir,
