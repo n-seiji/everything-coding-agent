@@ -1,12 +1,10 @@
 ---
-description: Fix Go build errors, go vet warnings, and linter issues incrementally. Invokes the go-build-resolver agent for minimal, surgical fixes.
+description: Fix Go build errors, go vet warnings, and linter issues incrementally. Keeps fixes minimal.
 ---
 
 # Go Build and Fix
 
 Fix Go build and static analysis failures with minimal changes.
-
-This command invokes the `go-build-resolver` agent.
 
 ## Workflow
 

@@ -4,9 +4,7 @@ description: Drive Go changes with TDD — write one failing table-driven subtes
 
 # Go TDD Command
 
-Use focused Go testing to verify behavior, following the `tdd-guide` agent's red-green-refactor methodology.
-
-This command invokes the `tdd-guide` agent. Apply the same red-green-refactor cycle with `go test`; the agent's examples are TypeScript.
+Use focused Go testing to verify behavior, one red-green-refactor cycle at a time.
 
 ## Workflow
 
