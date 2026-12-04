@@ -1,6 +1,6 @@
 ---
 name: ui-verify
-description: Use when the user says 「動作確認して」「スクショ撮って」「実機で見て」 (check it works / take a screenshot / try it on the real app), after any UI change before reporting it done, or when writing a PR's 動作確認 (verification) section.
+description: Use when the user asks to check a UI change in the real browser (「動作確認して」「スクショ撮って」「実機で見て」), or when a PR's 動作確認 (verification) section needs evidence.
 ---
 
 # UI Verify

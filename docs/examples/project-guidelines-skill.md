@@ -271,4 +271,4 @@ EXTERNAL_API_KEY=xxx...                        # backend
 
 ## Related Skills
 
-- `coding-standards`, `golang-patterns`, `frontend-patterns`
+- `golang-patterns`, `golang-testing`

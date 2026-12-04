@@ -1,6 +1,6 @@
 ---
 name: ui-directions
-description: Use when the user says 「デザインパターン提案して」「UI の案いくつか」「どんな見た目がいいか迷ってる」 (propose design patterns / a few UI options / undecided on the look), when a screen family (list/settings/detail) needs a shared visual pattern, or before building a new area's screens.
+description: Use when the user asks for UI design options (「デザインパターン提案して」「UI の案いくつか」「どんな見た目がいいか迷ってる」), or a screen family (list/settings/detail) needs a shared visual pattern chosen.
 ---
 
 # UI Directions
