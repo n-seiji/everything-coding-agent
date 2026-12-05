@@ -1,6 +1,6 @@
 ---
 name: ui-verify
-description: Use when the user asks to check a UI change in the real browser (「動作確認して」「スクショ撮って」「実機で見て」), or when a PR's 動作確認 (verification) section needs evidence.
+description: Use after changing UI, before reporting it done; when the user asks to check it in the real browser (「動作確認して」「スクショ撮って」「実機で見て」); or when a PR's 動作確認 (verification) section needs evidence.
 ---
 
 # UI Verify
@@ -12,6 +12,7 @@ Prerequisites: the Claude in Chrome extension connected to a logged-in browser, 
 ## When to use it / when not to
 
 - Use it for things you can only learn by actually rendering and interacting: layout breakage, focus movement, dialog open/close, routing transitions
+- A UI change reported without having been rendered is unverified. If you could not look at it, say so in the report rather than describing how it should look
 - Not a substitute for unit/component tests. Logic correctness is covered by existing tests; this skill is for confirming "facts visible on screen"
 
 ## Environment setup
