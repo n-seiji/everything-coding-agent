@@ -9,10 +9,7 @@
   "plugins": [
     {
       "name": "everything-coding-agent",
-      "source": {
-        "source": "github",
-        "repo": "n-seiji/everything-coding-agent"
-      },
+      "source": "./",
       "description": "Skills, agents, and hooks for Claude Code: the maintainer's development workflow, UI direction and verification, and worked Go examples.",
       "author": {
         "name": "n-seiji"
