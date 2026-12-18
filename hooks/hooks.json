@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const cmd=i.tool_input?.command||'';if(/(npm (install|test)|pnpm (install|test)|yarn (install|test)?|bun (install|test)|cargo build|make |docker |pytest|vitest|playwright)/.test(cmd)&&!process.env.TMUX){console.error('[Hook] Consider running in tmux for session persistence');console.error('[Hook] tmux new -s dev  |  tmux attach -t dev')}console.log(d)})\""
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const cmd=i.tool_input?.command||'';if(/(npm (install|test)|pnpm (install|test)|yarn (install|test)?|bun (install|test)|cargo build|make |docker |pytest|vitest|playwright)/.test(cmd)&&!process.env.TMUX){console.error('[Hook] Consider running in tmux for session persistence');console.error('[Hook] tmux new -s dev  |  tmux attach -t dev')}})\""
           }
         ],
         "description": "Reminder to use tmux for long-running commands"
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const p=i.tool_input?.file_path||'';if(/\\.(md|txt)$/.test(p)&&!/(README|CLAUDE|AGENTS|CONTRIBUTING)(\\.[a-z-]+)?\\.md$/.test(p)&&!/(^|\\/)(skills|agents|docs|\\.claude|\\.claude-plugin)\\//.test(p)&&!/^(\\/tmp\\/|\\/private\\/tmp\\/)/.test(p)){console.error('[Hook] BLOCKED: Unnecessary documentation file creation');console.error('[Hook] File: '+p);console.error('[Hook] Use README.md for documentation instead');process.exit(1)}console.log(d)})\""
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const p=i.tool_input?.file_path||'';if(/\\.(md|txt)$/.test(p)&&!/(README|CLAUDE|AGENTS|CONTRIBUTING)(\\.[a-z-]+)?\\.md$/.test(p)&&!/(^|\\/)(skills|agents|docs|\\.claude|\\.claude-plugin)\\//.test(p)&&!/^(\\/tmp\\/|\\/private\\/tmp\\/)/.test(p)){console.error('[Hook] BLOCKED: Unnecessary documentation file creation');console.error('[Hook] File: '+p);console.error('[Hook] Use README.md for documentation instead');process.exit(1)}})\""
           }
         ],
         "description": "Block creation of random .md files - keeps docs consolidated"
@@ -52,7 +52,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const cmd=i.tool_input?.command||'';if(/gh pr create/.test(cmd)){const r=i.tool_response||{};const out=r.stdout||r.output||'';const m=out.match(/https:\\/\\/github\\.com\\/([^/]+\\/[^/]+)\\/pull\\/(\\d+)/);if(m){console.error('[Hook] PR created: '+m[0]);console.error('[Hook] To review: gh pr review '+m[2]+' --repo '+m[1])}}console.log(d)})\""
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const cmd=i.tool_input?.command||'';if(/gh pr create/.test(cmd)){const r=i.tool_response||{};const out=r.stdout||r.output||'';const m=out.match(/https:\\/\\/github\\.com\\/([^/]+\\/[^/]+)\\/pull\\/(\\d+)/);if(m){console.error('[Hook] PR created: '+m[0]);console.error('[Hook] To review: gh pr review '+m[2]+' --repo '+m[1])}}})\""
           }
         ],
         "description": "Log PR URL and provide review command after PR creation"
