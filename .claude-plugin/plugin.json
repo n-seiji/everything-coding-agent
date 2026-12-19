@@ -1,7 +1,7 @@
 {
   "name": "everything-coding-agent",
   "version": "6.1.0",
-  "description": "Skills, agents, and hooks for Claude Code: the maintainer's development workflow, UI direction and verification, and worked Go examples.",
+  "description": "Skills and agents for Claude Code: the maintainer's development workflow, UI direction and verification, and Go version notes.",
   "author": {
     "name": "n-seiji"
   },
@@ -12,7 +12,6 @@
     "claude-code",
     "agents",
     "skills",
-    "hooks",
     "workflow"
   ],
   "skills": [
@@ -21,7 +20,6 @@
   "agents": [
     "./agents/design-mockup-author.md",
     "./agents/persona-tester.md",
-    "./agents/spec-reviewer.md",
     "./agents/ui-verifier.md"
   ]
 }
