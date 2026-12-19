@@ -10,7 +10,7 @@
     {
       "name": "everything-coding-agent",
       "source": "./",
-      "description": "Skills, agents, and hooks for Claude Code: the maintainer's development workflow, UI direction and verification, and worked Go examples.",
+      "description": "Skills and agents for Claude Code: the maintainer's development workflow, UI direction and verification, and Go version notes.",
       "author": {
         "name": "n-seiji"
       },
@@ -20,14 +20,12 @@
       "keywords": [
         "agents",
         "skills",
-        "hooks",
         "workflow"
       ],
       "category": "workflow",
       "tags": [
         "agents",
         "skills",
-        "hooks",
         "workflow"
       ]
     }
