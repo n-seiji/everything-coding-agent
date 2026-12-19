@@ -1,6 +1,6 @@
 {
   "name": "everything-coding-agent",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "description": "Skills and agents for Claude Code: the maintainer's development workflow, UI direction and verification, and Go version notes.",
   "author": {
     "name": "n-seiji"
