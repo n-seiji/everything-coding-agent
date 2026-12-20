@@ -1,0 +1,8 @@
+{
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "pstack",
+    "shortDescription": "Rigorous, parallelizable agent workflows for writing less, higher quality code.",
+    "category": "Coding"
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "tool": "claude",
+  "description": "Cursor term -> Claude Code term. Source: src/pstack/docs/harness/claude-code.md. Rules run in order; {{skills}} expands to the pstack skill names.",
+  "excludeSkills": {
+    "setup-pstack": "writes Cursor's ~/.cursor/rules/pstack-models.mdc with Cursor model slugs; the rule file has no counterpart here",
+    "make-bot-ui": "builds a UI that wakes a Cursor Automations routine over a webhook (update_state, routine)",
+    "automate-me": "writes personal -mode skills under .cursor/skills and mines Cursor transcripts"
+  },
+  "rules": [
+    {
+      "id": "poteto-help-install",
+      "pattern": "^pstack is built for Cursor, and it also installs in Claude Code.*$",
+      "flags": "gm",
+      "replace": "pstack is built for Cursor. This copy installs with `/plugin marketplace add n-seiji/everything-coding-agent`, then `/plugin install pstack@n-seiji`; each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. A step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note."
+    },
+    {
+      "id": "transcripts-recall",
+      "pattern": "Transcripts live at `~/\\.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>\\.jsonl`, where .*?Every line is one chat message\\.",
+      "flags": "gs",
+      "replace": "Transcripts live at `~/.claude/projects/<slug>/<session>.jsonl`, where `<slug>` is the workspace path with each `/` and `.` turned into `-` (so `/Users/you/proj` becomes `-Users-you-proj`). Subagent transcripts are in `<session>/subagents/`. Every line is one JSON record."
+    },
+    {
+      "id": "transcripts-dir",
+      "pattern": "the active workspace's `agent-transcripts/` directory",
+      "flags": "g",
+      "replace": "the active workspace's folder under `~/.claude/projects/`"
+    },
+    {
+      "id": "transcripts-paren",
+      "pattern": "\\(the system prompt names (?:the|this) path",
+      "flags": "g",
+      "replace": "(that folder is the workspace path with each `/` and `.` turned into `-`"
+    },
+    {
+      "id": "transcripts-glob",
+      "pattern": "(?:Do not|Don't) glob across `~/\\.cursor/projects/\\*/`",
+      "flags": "g",
+      "replace": "Do not glob across `~/.claude/projects/*/`"
+    },
+    {
+      "id": "worktree-example",
+      "pattern": "one that lives at `\\.cursor/worktrees/myrepo/x`",
+      "flags": "g",
+      "replace": "one that lives at `.claude/worktrees/myrepo/x`"
+    },
+    {
+      "id": "plugins-dir",
+      "pattern": "~/\\.cursor/plugins/",
+      "flags": "g",
+      "replace": "~/.claude/plugins/"
+    },
+    {
+      "id": "plugin-json",
+      "pattern": "\\.cursor-plugin/plugin\\.json",
+      "flags": "g",
+      "replace": ".claude-plugin/plugin.json"
+    },
+    {
+      "id": "article",
+      "pattern": "\\ba (`?)(?=Task\\b)",
+      "flags": "g",
+      "replace": "an $1"
+    },
+    {
+      "id": "drop-fast",
+      "pattern": " Opus 5\\.5 always runs its `-fast` slug\\.",
+      "flags": "g",
+      "replace": ""
+    },
+    {
+      "id": "explore",
+      "pattern": "`subagent_type: generalPurpose` and `readonly: true`",
+      "flags": "g",
+      "replace": "`subagent_type: \"Explore\"` (read-only; say \"do not edit files\" in the brief)"
+    },
+    {
+      "id": "task-code",
+      "pattern": "`Task`",
+      "flags": "g",
+      "replace": "`Agent`"
+    },
+    {
+      "id": "task-word",
+      "pattern": "\\bTask(?= (?:tool|subagent|call|spawn|`model`))",
+      "flags": "g",
+      "replace": "Agent"
+    },
+    {
+      "id": "ask",
+      "pattern": "AskQuestion",
+      "flags": "g",
+      "replace": "AskUserQuestion"
+    },
+    {
+      "id": "todolist-tool",
+      "pattern": "the todolist tool",
+      "flags": "g",
+      "replace": "the `TodoWrite` tool"
+    },
+    {
+      "id": "subagent-type-gp",
+      "pattern": "subagent_type: generalPurpose",
+      "flags": "g",
+      "replace": "subagent_type: \"general-purpose\""
+    },
+    {
+      "id": "gp",
+      "pattern": "\\bgeneralPurpose\\b",
+      "flags": "g",
+      "replace": "general-purpose"
+    },
+    {
+      "id": "subagent-type-named",
+      "pattern": "subagent_type: \"(poteto-agent|comment-sicko)\"",
+      "flags": "g",
+      "replace": "subagent_type: \"pstack:$1\""
+    },
+    {
+      "id": "env-cloud",
+      "pattern": "environment: \"cloud\"",
+      "flags": "g",
+      "replace": "isolation: \"worktree\""
+    },
+    {
+      "id": "env-local",
+      "pattern": "Use `environment: \"local\"` only when",
+      "flags": "g",
+      "replace": "Omit `isolation` only when"
+    },
+    {
+      "id": "bg-list",
+      "pattern": ", `run_in_background: true`(?=,)",
+      "flags": "g",
+      "replace": ""
+    },
+    {
+      "id": "bg-with",
+      "pattern": " with `run_in_background: true`, each",
+      "flags": "g",
+      "replace": ", each"
+    },
+    {
+      "id": "bg-default",
+      "pattern": "`run_in_background: true`, agent mode",
+      "flags": "g",
+      "replace": "Background runs (the default here), agent mode"
+    },
+    {
+      "id": "cloud-base",
+      "pattern": "pass `cloud_base_branch`",
+      "flags": "g",
+      "replace": "tell the worker to check out that branch first"
+    },
+    {
+      "id": "model-slug",
+      "pattern": "claude-(opus|fable|sonnet|haiku)-\\d+(?:-\\d+)*-(xhigh|high|medium|low)(?:-fast)?",
+      "flags": "g",
+      "replace": "$1 $2"
+    },
+    {
+      "id": "gemini",
+      "pattern": "gemini-4-neon-(?:x?high|medium|low)",
+      "flags": "g",
+      "replace": "inherit-parent"
+    },
+    {
+      "id": "models-rule",
+      "pattern": "(?:~/\\.cursor/rules/)?pstack-models\\.mdc",
+      "flags": "g",
+      "replace": "~/.claude/rules/pstack-models.md"
+    },
+    {
+      "id": "always-apply",
+      "pattern": "with `alwaysApply: true`, ",
+      "flags": "g",
+      "replace": "with no frontmatter, "
+    },
+    {
+      "id": "skills-dir",
+      "pattern": "(~/)?\\.cursor/skills/",
+      "flags": "g",
+      "replace": "$1.claude/skills/"
+    },
+    {
+      "id": "rules-dir",
+      "pattern": "\\.cursor/rules/\\*\\*",
+      "flags": "g",
+      "replace": ".claude/rules/**"
+    },
+    {
+      "id": "agent-frontmatter-bg",
+      "pattern": "^is_background: true$",
+      "flags": "gm",
+      "replace": "background: true"
+    },
+    {
+      "id": "agent-frontmatter-model",
+      "pattern": "^model: (opus|fable|sonnet|haiku)(?: \\w+)?$",
+      "flags": "gm",
+      "replace": "model: $1"
+    },
+    {
+      "id": "slash",
+      "pattern": "(?<![\\w./~:\\\\-])/({{skills}})(?![\\w-]|/\\w)",
+      "flags": "g",
+      "replace": "/pstack:$1"
+    }
+  ]
+}

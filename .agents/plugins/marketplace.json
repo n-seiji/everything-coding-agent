@@ -1,0 +1,20 @@
+{
+  "name": "n-seiji",
+  "interface": {
+    "displayName": "n-seiji"
+  },
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": { "source": "local", "path": "./plugins/codex/pstack" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Coding"
+    },
+    {
+      "name": "eca",
+      "source": { "source": "local", "path": "./plugins/codex/eca" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Coding"
+    }
+  ]
+}

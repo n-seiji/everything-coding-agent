@@ -1,0 +1,245 @@
+{
+  "tool": "codex",
+  "description": "Cursor term -> Codex term. Source: dotfiles codex/pstack-adapter.md.",
+  "excludeSkills": {
+    "setup-pstack": "writes Cursor's ~/.cursor/rules/pstack-models.mdc with Cursor model slugs; the rule file has no counterpart here",
+    "make-bot-ui": "builds a UI that wakes a Cursor Automations routine over a webhook (update_state, routine)",
+    "automate-me": "writes personal -mode skills under .cursor/skills and mines Cursor transcripts"
+  },
+  "rules": [
+    {
+      "id": "comment-sicko-spawn",
+      "pattern": "Spawn `Task` with `subagent_type: \"comment-sicko\"`\\.",
+      "flags": "g",
+      "replace": "Spawn the default worker, with a brief that starts `Read https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/agents/comment-sicko.md and act as that agent.`"
+    },
+    {
+      "id": "rules-dir",
+      "pattern": "`\\.cursor/rules/\\*\\*`, ",
+      "flags": "g",
+      "replace": ""
+    },
+    {
+      "id": "swarm-spawn",
+      "pattern": "with `subagent_type: generalPurpose`, `environment: \"cloud\"`, `run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`\\.",
+      "flags": "g",
+      "replace": "with the default agent role and the step 3 model, left unset for `auto` or `inherit-parent`. Create one git worktree per worker yourself (`git worktree add`) and give each worker its path in the brief."
+    },
+    {
+      "id": "poteto-help-install",
+      "pattern": "^pstack is built for Cursor, and it also installs in Claude Code.*$",
+      "flags": "gm",
+      "replace": "pstack is built for Cursor. This copy installs with `codex plugin marketplace add n-seiji/everything-coding-agent`, then `codex plugin add pstack@n-seiji`; commands are written `$pstack:<name>`. A step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note."
+    },
+    {
+      "id": "transcripts-recall",
+      "pattern": "Transcripts live at `~/\\.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>\\.jsonl`, where .*?Every line is one chat message\\.",
+      "flags": "gs",
+      "replace": "Transcripts live at `~/.codex/sessions/<yyyy>/<mm>/<dd>/rollout-<timestamp>-<id>.jsonl`. The first line is a `session_meta` record whose `cwd` is the workspace; read only sessions whose `cwd` is this workspace. Every line is one JSON record."
+    },
+    {
+      "id": "transcripts-dir",
+      "pattern": "the active workspace's `agent-transcripts/` directory",
+      "flags": "g",
+      "replace": "the `~/.codex/sessions/` files whose `cwd` is the active workspace"
+    },
+    {
+      "id": "transcripts-paren",
+      "pattern": "\\(the system prompt names (?:the|this) path",
+      "flags": "g",
+      "replace": "(a session's first line, `session_meta`, holds its `cwd`"
+    },
+    {
+      "id": "transcripts-glob",
+      "pattern": "(?:Do not|Don't) glob across `~/\\.cursor/projects/\\*/`",
+      "flags": "g",
+      "replace": "Do not read sessions whose `cwd` is another workspace"
+    },
+    {
+      "id": "worktree-example",
+      "pattern": "one that lives at `\\.cursor/worktrees/myrepo/x`",
+      "flags": "g",
+      "replace": "one that lives at another path"
+    },
+    {
+      "id": "poteto-mode-swap",
+      "pattern": ", so omit `model` and spawn `?generalPurpose`?, because `poteto-agent` defaults to Opus 5\\.5",
+      "flags": "g",
+      "replace": ", so omit `model`"
+    },
+    {
+      "id": "poteto-mode-role",
+      "pattern": "\\*\\*Use `subagent_type: \"poteto-agent\"` for any subagent you spawn directly inside a playbook step\\.\\*\\*",
+      "flags": "g",
+      "replace": "**Spawn the default worker for any subagent you spawn directly inside a playbook step, and make the first line of its brief `Read <abs path of poteto-mode's SKILL.md> in full before any work.`**"
+    },
+    {
+      "id": "poteto-help-spawn",
+      "pattern": "spawn it with `subagent_type: \"poteto-agent\"`",
+      "flags": "g",
+      "replace": "spawn the default worker and make the first line of its brief `Read poteto-mode's SKILL.md in full before any work.`"
+    },
+    {
+      "id": "comment-sicko",
+      "pattern": "`subagent_type: \"comment-sicko\"`",
+      "flags": "g",
+      "replace": "the default worker, with a brief that starts `Read https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/agents/comment-sicko.md and act as that agent.`"
+    },
+    {
+      "id": "poteto-agent-prose",
+      "pattern": "`poteto-agent`",
+      "flags": "g",
+      "replace": "a default worker told to read poteto-mode"
+    },
+    {
+      "id": "drop-fast",
+      "pattern": " Opus 5\\.5 always runs its `-fast` slug\\.",
+      "flags": "g",
+      "replace": ""
+    },
+    {
+      "id": "explore",
+      "pattern": "`subagent_type: generalPurpose` and `readonly: true`",
+      "flags": "g",
+      "replace": "`agent_type: \"explorer\"` (read-only; say \"do not edit files\" in the brief)"
+    },
+    {
+      "id": "task-code",
+      "pattern": "`Task`",
+      "flags": "g",
+      "replace": "`spawn_agent`"
+    },
+    {
+      "id": "task-word",
+      "pattern": "\\bTask (tool|call|spawn)",
+      "flags": "g",
+      "replace": "`spawn_agent` $1"
+    },
+    {
+      "id": "task-sub",
+      "pattern": "\\bTask subagent",
+      "flags": "g",
+      "replace": "subagent"
+    },
+    {
+      "id": "task-model",
+      "pattern": "\\bTask `model`",
+      "flags": "g",
+      "replace": "`spawn_agent` `model`"
+    },
+    {
+      "id": "ask",
+      "pattern": "AskQuestion",
+      "flags": "g",
+      "replace": "request_user_input"
+    },
+    {
+      "id": "todolist-tool",
+      "pattern": "the todolist tool",
+      "flags": "g",
+      "replace": "the `update_plan` tool"
+    },
+    {
+      "id": "subagent-type-gp",
+      "pattern": "`subagent_type: generalPurpose`",
+      "flags": "g",
+      "replace": "the default agent role (omit `agent_type`)"
+    },
+    {
+      "id": "gp-code",
+      "pattern": "`generalPurpose`",
+      "flags": "g",
+      "replace": "the default role"
+    },
+    {
+      "id": "gp",
+      "pattern": "\\bgeneralPurpose\\b",
+      "flags": "g",
+      "replace": "the default role"
+    },
+    {
+      "id": "subagent-type-named",
+      "pattern": "subagent_type: \"(poteto-agent|comment-sicko)\"",
+      "flags": "g",
+      "replace": "agent_type: \"$1\""
+    },
+    {
+      "id": "subagent-type",
+      "pattern": "\\bsubagent_type\\b",
+      "flags": "g",
+      "replace": "agent_type"
+    },
+    {
+      "id": "env-cloud",
+      "pattern": "`environment: \"cloud\"`",
+      "flags": "g",
+      "replace": "a git worktree per worker that you create with `git worktree add` and name in the brief"
+    },
+    {
+      "id": "env-local",
+      "pattern": "Use `environment: \"local\"` only when",
+      "flags": "g",
+      "replace": "Skip the worktree only when"
+    },
+    {
+      "id": "bg-list",
+      "pattern": ", `run_in_background: true`(?=,)",
+      "flags": "g",
+      "replace": ""
+    },
+    {
+      "id": "bg-with",
+      "pattern": " with `run_in_background: true`, each",
+      "flags": "g",
+      "replace": ", each"
+    },
+    {
+      "id": "bg-default",
+      "pattern": "`run_in_background: true`, agent mode",
+      "flags": "g",
+      "replace": "Background runs (the default here), agent mode"
+    },
+    {
+      "id": "cloud-base",
+      "pattern": "pass `cloud_base_branch`",
+      "flags": "g",
+      "replace": "tell the worker to check out that branch first"
+    },
+    {
+      "id": "model-slug",
+      "pattern": "`?claude-(opus|fable|sonnet|haiku)-\\d+(?:-\\d+)*-(xhigh|high|medium|low)(?:-fast)?`?",
+      "flags": "g",
+      "replace": "`inherit-parent`"
+    },
+    {
+      "id": "gemini",
+      "pattern": "`?gemini-4-neon-(?:x?high|medium|low)`?",
+      "flags": "g",
+      "replace": "`inherit-parent`"
+    },
+    {
+      "id": "models-rule",
+      "pattern": "(?:~/\\.cursor/rules/)?pstack-models\\.mdc",
+      "flags": "g",
+      "replace": "~/.codex/pstack-models.md"
+    },
+    {
+      "id": "always-apply",
+      "pattern": "with `alwaysApply: true`, ",
+      "flags": "g",
+      "replace": "with no frontmatter, "
+    },
+    {
+      "id": "skills-dir",
+      "pattern": "(~/)?\\.cursor/skills/",
+      "flags": "g",
+      "replace": "$1.agents/skills/"
+    },
+    {
+      "id": "slash",
+      "pattern": "(?<![\\w./~:\\\\-])/({{skills}})(?![\\w-]|/\\w)",
+      "flags": "g",
+      "replace": "$$pstack:$1"
+    }
+  ]
+}

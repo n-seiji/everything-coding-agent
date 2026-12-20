@@ -8,26 +8,22 @@
   },
   "plugins": [
     {
-      "name": "everything-coding-agent",
-      "source": "./",
-      "description": "Skills and agents for Claude Code: the maintainer's development workflow, UI direction and verification, and Go version notes.",
-      "author": {
-        "name": "n-seiji"
-      },
-      "homepage": "https://github.com/n-seiji/everything-coding-agent",
-      "repository": "https://github.com/n-seiji/everything-coding-agent",
+      "name": "pstack",
+      "source": "./plugins/claude/pstack",
+      "description": "Cursor's pstack workflows (vendored, Claude Code build): poteto-mode, principles, review panels.",
+      "author": { "name": "Lauren Tan" },
+      "homepage": "https://github.com/cursor/plugins/tree/main/pstack",
       "license": "MIT",
-      "keywords": [
-        "agents",
-        "skills",
-        "workflow"
-      ],
-      "category": "workflow",
-      "tags": [
-        "agents",
-        "skills",
-        "workflow"
-      ]
+      "category": "workflow"
+    },
+    {
+      "name": "eca",
+      "source": "./plugins/claude/eca",
+      "description": "Skills and agents: the maintainer's development workflow, UI direction and verification, and Go version notes.",
+      "author": { "name": "n-seiji" },
+      "homepage": "https://github.com/n-seiji/everything-coding-agent",
+      "license": "MIT",
+      "category": "workflow"
     }
   ]
 }
