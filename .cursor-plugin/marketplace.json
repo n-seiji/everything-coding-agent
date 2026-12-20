@@ -1,0 +1,21 @@
+{
+  "name": "n-seiji",
+  "owner": {
+    "name": "n-seiji"
+  },
+  "metadata": {
+    "description": "n-seiji's plugin marketplace"
+  },
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "plugins/cursor/pstack",
+      "description": "Cursor's pstack workflows, vendored verbatim."
+    },
+    {
+      "name": "eca",
+      "source": "plugins/cursor/eca",
+      "description": "Skills and agents: the maintainer's development workflow, UI direction and verification, and Go version notes."
+    }
+  ]
+}
